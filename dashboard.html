@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MedPharma Sales Intelligence Dashboard v4</title>
+<title>MedPharma Sales Intelligence Dashboard v5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -25,16 +25,26 @@
 --gray-600:#4b5563;--gray-500:#6b7280;--gray-400:#9ca3af;
 --gray-300:#d1d5db;--gray-200:#e5e7eb;--gray-100:#f3f4f6;--gray-050:#f9fafb;
 --white:#ffffff;
+/* === SEMANTIC COLOR TOKENS === */
+--status-positive:#0a7c4e;--status-positive-bg:#eafaf2;--status-positive-border:#c0f0d9;--status-positive-icon:#12a366;
+--status-negative:#be123c;--status-negative-bg:#fff1f2;--status-negative-border:#ffe4e6;--status-negative-icon:#e11d48;
+--status-warning:#b45309;--status-warning-bg:#fffbeb;--status-warning-border:#fef3c7;--status-warning-icon:#d97706;
+--status-neutral:#4b5563;--status-neutral-bg:#f9fafb;--status-neutral-border:#e5e7eb;
+/* === LAYOUT === */
 --sidebar-w:220px;--topbar-h:54px;--status-h:30px;
 --radius-sm:6px;--radius-md:10px;--radius-lg:14px;--radius-xl:20px;
 --shadow-xs:0 1px 2px rgba(0,0,0,.06);
 --shadow-sm:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
 --shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.05);
 --shadow-lg:0 10px 15px rgba(0,0,0,.08),0 4px 6px rgba(0,0,0,.04);
+--shadow-glow-positive:0 0 0 3px rgba(12,163,102,.08);
+--shadow-glow-negative:0 0 0 3px rgba(225,29,72,.08);
+--shadow-glow-warning:0 0 0 3px rgba(217,119,6,.08);
 --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;
 --fs-xs:10px;--fs-sm:11px;--fs-md:13px;--fs-base:14px;--fs-lg:16px;--fs-xl:18px;
 --fw-medium:500;--fw-semi:600;--fw-bold:700;
 --tx-fast:150ms cubic-bezier(.4,0,.2,1);--tx-base:250ms cubic-bezier(.4,0,.2,1);
+--tx-spring:300ms cubic-bezier(.34,1.56,.64,1);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{font-size:16px;-webkit-font-smoothing:antialiased;height:100%}
@@ -89,7 +99,7 @@ svg{display:block;flex-shrink:0}
 .refresh-pill{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;font-size:11px;font-weight:var(--fw-medium);background:var(--emerald-050);color:var(--emerald-600);border:1px solid var(--emerald-100);flex-shrink:0}
 .refresh-dot{width:6px;height:6px;border-radius:50%;background:var(--emerald-400);animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-/* FILTER STATE BANNER */
+/* FILTER STATE */
 .filter-state{display:flex;align-items:center;gap:var(--sp-2);padding:7px var(--sp-3);background:linear-gradient(90deg,var(--navy-050),var(--teal-050));border:1px solid var(--navy-100);border-radius:var(--radius-md);margin-bottom:10px;font-size:11.5px;color:var(--navy-700);flex-wrap:wrap}
 .filter-state-icon{width:14px;height:14px;color:var(--navy-500);flex-shrink:0}
 .filter-state-text{flex:1}
@@ -111,14 +121,15 @@ svg{display:block;flex-shrink:0}
 .row{display:flex;gap:10px;min-height:0}
 .f1{flex:1;min-width:0}.f2{flex:2;min-width:0}.f3{flex:3;min-width:0}
 /* CARD */
-.card{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);overflow:hidden;display:flex;flex-direction:column}
+.card{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);overflow:hidden;display:flex;flex-direction:column;transition:box-shadow var(--tx-fast)}
+.card:hover{box-shadow:var(--shadow-md)}
 .card-header{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--gray-100);flex-shrink:0}
 .card-icon{width:26px;height:26px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .card-title{font-size:12.5px;font-weight:var(--fw-semi);color:var(--gray-800);flex:1;letter-spacing:-.1px}
 .card-subtitle{font-size:10px;color:var(--gray-400);font-weight:var(--fw-medium)}
 .card-body{padding:var(--sp-3) var(--sp-4);flex:1;overflow:hidden}
 .card-badge{padding:2px 8px;border-radius:99px;font-size:10px;font-weight:var(--fw-semi)}
-/* KPI */
+/* === ENHANCED KPI CARDS WITH SEMANTIC STATES === */
 .kpi-section-label{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:var(--fw-semi);color:var(--gray-500);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px;padding:0 2px}
 .kpi-section-label::before{content:'';width:14px;height:2px;border-radius:1px}
 .kpi-section-label.exec::before{background:var(--navy-500)}
@@ -129,8 +140,8 @@ svg{display:block;flex-shrink:0}
 .kpi-strip-4{grid-template-columns:repeat(4,1fr)}
 .kpi-strip-5{grid-template-columns:repeat(5,1fr)}
 .kpi-strip-6{grid-template-columns:repeat(6,1fr)}
-.kpi-card{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);padding:12px 14px 11px;display:flex;flex-direction:column;gap:6px;transition:all var(--tx-fast);position:relative;overflow:hidden}
-.kpi-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.kpi-card{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);padding:12px 14px 11px;display:flex;flex-direction:column;gap:6px;transition:all var(--tx-base);position:relative;overflow:hidden}
+.kpi-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
 .kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--radius-lg) var(--radius-lg) 0 0}
 .kpi-card.navy::before{background:linear-gradient(90deg,var(--navy-500),var(--navy-300))}
 .kpi-card.teal::before{background:linear-gradient(90deg,var(--teal-500),var(--teal-300))}
@@ -138,26 +149,39 @@ svg{display:block;flex-shrink:0}
 .kpi-card.amber::before{background:linear-gradient(90deg,var(--amber-500),var(--amber-300))}
 .kpi-card.rose::before{background:linear-gradient(90deg,var(--rose-500),var(--rose-300))}
 .kpi-card.violet::before{background:linear-gradient(90deg,var(--violet-500),var(--violet-300))}
+/* Semantic state overrides for instant scanning */
+.kpi-card.state-positive{border-color:var(--status-positive-border);background:linear-gradient(180deg,var(--white) 60%,var(--status-positive-bg))}
+.kpi-card.state-positive:hover{box-shadow:var(--shadow-glow-positive),var(--shadow-md)}
+.kpi-card.state-negative{border-color:var(--status-negative-border);background:linear-gradient(180deg,var(--white) 60%,var(--status-negative-bg))}
+.kpi-card.state-negative:hover{box-shadow:var(--shadow-glow-negative),var(--shadow-md)}
+.kpi-card.state-warning{border-color:var(--status-warning-border);background:linear-gradient(180deg,var(--white) 60%,var(--status-warning-bg))}
+.kpi-card.state-warning:hover{box-shadow:var(--shadow-glow-warning),var(--shadow-md)}
 .kpi-top{display:flex;align-items:flex-start;justify-content:space-between}
 .kpi-icon{width:28px;height:28px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .kpi-icon svg{width:14px;height:14px}
 .kpi-label{font-size:10.5px;font-weight:var(--fw-semi);color:var(--gray-500);letter-spacing:.2px}
 .kpi-value{font-size:22px;font-weight:var(--fw-bold);color:var(--gray-900);line-height:1.1;letter-spacing:-.5px}
 .kpi-bottom{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
-.kpi-change{display:flex;align-items:center;gap:3px;font-size:10.5px;font-weight:var(--fw-semi)}
-.kpi-change.up{color:var(--emerald-600)}
-.kpi-change.down{color:var(--rose-600)}
+.kpi-change{display:flex;align-items:center;gap:3px;font-size:10.5px;font-weight:var(--fw-semi);padding:2px 6px;border-radius:4px}
+.kpi-change.up{color:var(--status-positive);background:var(--status-positive-bg)}
+.kpi-change.down{color:var(--status-negative);background:var(--status-negative-bg)}
+.kpi-change.warn{color:var(--status-warning);background:var(--status-warning-bg)}
 .kpi-change svg{width:10px;height:10px}
 .kpi-context{font-size:10px;color:var(--gray-400);text-align:right}
-/* TABLE */
+/* Sparkline inside KPI */
+.kpi-spark{position:absolute;bottom:0;left:0;right:0;height:24px;opacity:.15;pointer-events:none}
+/* TABLE - enhanced row states */
 .data-table{width:100%;border-collapse:collapse;font-size:11.5px}
 .data-table th{font-size:10px;font-weight:var(--fw-semi);letter-spacing:.5px;text-transform:uppercase;color:var(--gray-400);padding:8px 10px;border-bottom:1px solid var(--gray-100);text-align:left;white-space:nowrap;background:var(--gray-050)}
-.data-table td{padding:7px 10px;border-bottom:1px solid var(--gray-100);color:var(--gray-700);vertical-align:middle}
+.data-table td{padding:7px 10px;border-bottom:1px solid var(--gray-100);color:var(--gray-700);vertical-align:middle;transition:background var(--tx-fast)}
 .data-table tr:last-child td{border-bottom:none}
 .data-table tr:hover td{background:var(--gray-050)}
+.data-table tr.row-negative td{background:var(--status-negative-bg)}
+.data-table tr.row-negative:hover td{background:var(--rose-100)}
+.data-table tr.row-positive td{background:var(--status-positive-bg)}
 .data-table .num{text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px}
 .data-table .tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;font-size:9.5px;font-weight:var(--fw-semi)}
-/* BADGES */
+/* BADGES - enhanced with semantic meaning */
 .badge-emerald{background:var(--emerald-050);color:var(--emerald-600);border:1px solid var(--emerald-100)}
 .badge-rose{background:var(--rose-050);color:var(--rose-600);border:1px solid var(--rose-100)}
 .badge-amber{background:var(--amber-050);color:var(--amber-600);border:1px solid var(--amber-100)}
@@ -165,11 +189,24 @@ svg{display:block;flex-shrink:0}
 .badge-violet{background:var(--violet-050);color:var(--violet-600);border:1px solid var(--violet-100)}
 .badge-teal{background:var(--teal-050);color:var(--teal-600);border:1px solid var(--teal-100)}
 .badge-gray{background:var(--gray-100);color:var(--gray-600);border:1px solid var(--gray-200)}
-/* PROGRESS */
-.progress-bar-wrap{width:100%;height:5px;background:var(--gray-100);border-radius:99px;overflow:hidden}
+/* STATUS INDICATOR DOTS */
+.status-indicator{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
+.status-indicator.positive{background:var(--emerald-400);box-shadow:0 0 0 2px var(--emerald-100)}
+.status-indicator.negative{background:var(--rose-400);box-shadow:0 0 0 2px var(--rose-100);animation:blink 2s infinite}
+.status-indicator.warning{background:var(--amber-400);box-shadow:0 0 0 2px var(--amber-100)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+/* PROGRESS - enhanced with color coding */
+.progress-bar-wrap{width:100%;height:6px;background:var(--gray-100);border-radius:99px;overflow:hidden}
 .progress-bar-fill{height:100%;border-radius:99px;transition:width .6s ease}
-/* INSIGHT */
-.insight-strip{display:flex;align-items:flex-start;gap:var(--sp-2);padding:9px var(--sp-3);background:var(--navy-050);border-radius:var(--radius-md);border-left:3px solid var(--navy-300)}
+.progress-bar-fill.fill-positive{background:linear-gradient(90deg,var(--emerald-400),var(--emerald-500))}
+.progress-bar-fill.fill-warning{background:linear-gradient(90deg,var(--amber-300),var(--amber-500))}
+.progress-bar-fill.fill-negative{background:linear-gradient(90deg,var(--rose-300),var(--rose-500))}
+
+/* INSIGHT - enhanced with severity */
+.insight-strip{display:flex;align-items:flex-start;gap:var(--sp-2);padding:9px var(--sp-3);background:var(--navy-050);border-radius:var(--radius-md);border-left:3px solid var(--navy-300);transition:transform var(--tx-fast)}
+.insight-strip:hover{transform:translateX(2px)}
+.insight-strip.insight-warning{background:var(--amber-050);border-left-color:var(--amber-400)}
+.insight-strip.insight-danger{background:var(--rose-050);border-left-color:var(--rose-400)}
 .insight-icon{width:14px;height:14px;color:var(--navy-500);flex-shrink:0;margin-top:1px}
 .insight-text{font-size:11.5px;color:var(--navy-700);line-height:1.55}
 .insight-text strong{font-weight:var(--fw-semi)}
@@ -195,9 +232,10 @@ svg{display:block;flex-shrink:0}
 .wstat-value{font-size:23px;font-weight:var(--fw-bold);color:var(--white);line-height:1;letter-spacing:-.4px}
 .wstat-label{font-size:10px;color:var(--navy-300);margin-top:3px}
 .wstat-change{font-size:10.5px;color:var(--emerald-300);display:flex;align-items:center;gap:3px;justify-content:flex-end;margin-top:2px}
-
-/* RANK BAR */
-.rank-row{display:flex;align-items:center;gap:8px;padding:5px 0}
+.wstat-change.negative{color:var(--rose-300)}
+/* RANK BAR - enhanced fills */
+.rank-row{display:flex;align-items:center;gap:8px;padding:5px 0;transition:transform var(--tx-fast)}
+.rank-row:hover{transform:translateX(2px)}
 .rank-label{width:120px;font-size:10.5px;color:var(--gray-700);font-weight:var(--fw-medium);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank-bar{flex:1;height:14px;background:var(--gray-100);border-radius:3px;overflow:hidden}
 .rank-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding:0 6px;color:var(--white);font-size:9.5px;font-weight:var(--fw-semi);transition:width .5s ease}
@@ -220,10 +258,8 @@ svg{display:block;flex-shrink:0}
 /* CHART LEGEND */
 .chart-legend{display:flex;gap:14px;margin-top:6px;flex-wrap:wrap}
 .chart-legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--gray-600);font-weight:var(--fw-medium)}
-.chart-legend-swatch{width:10px;height:10px;border-radius:50%;flex-shrink:0}
 .chart-legend-line{display:inline-block;width:18px;height:2.5px;border-radius:2px;flex-shrink:0}
-/* TARGET GAUGE */
-.target-card{padding:12px 14px;background:var(--gray-050);border-radius:var(--radius-md);border:1px solid var(--gray-100)}
+/* TARGET */
 .target-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .target-label{flex:1;font-size:11px;color:var(--gray-700);font-weight:var(--fw-medium)}
 .target-pct{font-size:13px;font-weight:var(--fw-bold);color:var(--gray-900);font-family:'JetBrains Mono',monospace}
@@ -235,18 +271,26 @@ svg{display:block;flex-shrink:0}
 .map-svg{width:100%;height:100%}
 .map-region{cursor:pointer;transition:all var(--tx-fast)}
 .map-region:hover{filter:brightness(1.1)}
-.map-tooltip{position:absolute;padding:8px 12px;background:var(--navy-800);color:var(--white);border-radius:var(--radius-sm);font-size:11px;pointer-events:none;z-index:10;display:none;box-shadow:var(--shadow-lg)}
-.map-tooltip.show{display:block}
-.map-legend{position:absolute;bottom:12px;right:12px;background:rgba(255,255,255,.95);padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--gray-200);font-size:10px;display:flex;flex-direction:column;gap:4px;backdrop-filter:blur(4px)}
-.map-legend-row{display:flex;align-items:center;gap:6px}
-.map-legend-swatch{width:14px;height:10px;border-radius:2px}
-.map-legend-title{font-weight:var(--fw-semi);color:var(--gray-700);margin-bottom:2px;font-size:10px}
-/* MISC */
-.text-emerald{color:var(--emerald-600)}.text-rose{color:var(--rose-600)}
-.text-amber{color:var(--amber-600)}.text-navy{color:var(--navy-600)}
+/* SEMANTIC TEXT COLORS */
+.text-emerald{color:var(--status-positive)}.text-rose{color:var(--status-negative)}
+.text-amber{color:var(--status-warning)}.text-navy{color:var(--navy-600)}
 .text-gray{color:var(--gray-500)}
 .bold{font-weight:var(--fw-bold)}.semi{font-weight:var(--fw-semi)}
 .mono{font-family:'JetBrains Mono',monospace}
+/* MICRO-INTERACTIONS */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.animate-in{animation:fadeInUp .3s ease both}
+.data-table tbody tr{animation:fadeInUp .2s ease both}
+.data-table tbody tr:nth-child(1){animation-delay:0s}
+.data-table tbody tr:nth-child(2){animation-delay:.03s}
+.data-table tbody tr:nth-child(3){animation-delay:.06s}
+.data-table tbody tr:nth-child(4){animation-delay:.09s}
+.data-table tbody tr:nth-child(5){animation-delay:.12s}
+.data-table tbody tr:nth-child(6){animation-delay:.15s}
+.data-table tbody tr:nth-child(7){animation-delay:.18s}
+.data-table tbody tr:nth-child(8){animation-delay:.21s}
+.data-table tbody tr:nth-child(9){animation-delay:.24s}
+.data-table tbody tr:nth-child(10){animation-delay:.27s}
 </style>
 </head>
 <body>
@@ -330,6 +374,7 @@ svg{display:block;flex-shrink:0}
   </header>
 
   <div class="canvas" id="canvas">
+
     <!-- ===== PAGE: OVERVIEW ===== -->
     <div class="page active" id="page-overview">
       <div class="filter-state" id="fs-overview"></div>
@@ -340,60 +385,48 @@ svg{display:block;flex-shrink:0}
           <div class="welcome-date" id="overview-date">YTD 2024 &#183; All Region &#183; All Product</div>
         </div>
         <div class="welcome-stats">
-          <div class="wstat">
-            <div class="wstat-value">Rp 847.2B</div>
-            <div class="wstat-label">Net Sales YTD</div>
-            <div class="wstat-change"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+12.4% vs PY YTD</div>
-          </div>
-          <div class="wstat">
-            <div class="wstat-value">82.4%</div>
-            <div class="wstat-label">Target Achievement YTD</div>
-            <div class="wstat-change"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>On Track</div>
-          </div>
-          <div class="wstat">
-            <div class="wstat-value">1,247</div>
-            <div class="wstat-label">Active Customers MTD</div>
-            <div class="wstat-change"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+42 vs LM</div>
-          </div>
+          <div class="wstat"><div class="wstat-value">Rp 847.2B</div><div class="wstat-label">Net Sales YTD</div><div class="wstat-change"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+12.4% vs PY YTD</div></div>
+          <div class="wstat"><div class="wstat-value">82.4%</div><div class="wstat-label">Target Achievement YTD</div><div class="wstat-change"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>On Track</div></div>
+          <div class="wstat"><div class="wstat-value">1,247</div><div class="wstat-label">Active Customers MTD</div><div class="wstat-change"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+42 vs LM</div></div>
         </div>
       </div>
 
-      <!-- Executive KPI -->
+      <!-- Executive KPI with semantic states -->
       <div>
         <div class="kpi-section-label exec">Executive KPI</div>
         <div class="kpi-strip kpi-strip-4">
-          <div class="kpi-card navy">
+          <div class="kpi-card navy state-positive">
             <div class="kpi-top"><div><div class="kpi-label">Net Sales YTD</div><div class="kpi-value">Rp 847.2B</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div></div>
             <div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+12.4%</div><div class="kpi-context">vs PY YTD</div></div>
           </div>
-          <div class="kpi-card teal">
+          <div class="kpi-card teal state-positive">
             <div class="kpi-top"><div><div class="kpi-label">Net Sales Growth YoY</div><div class="kpi-value">+12.4%</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div></div>
-            <div class="kpi-bottom"><div class="kpi-change up">+Rp 93.4B</div><div class="kpi-context">absolute YoY</div></div>
+            <div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+Rp 93.4B</div><div class="kpi-context">absolute YoY</div></div>
           </div>
-          <div class="kpi-card emerald">
+          <div class="kpi-card emerald state-positive">
             <div class="kpi-top"><div><div class="kpi-label">Target Achievement YTD</div><div class="kpi-value">82.4%</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div>
-            <div class="kpi-bottom"><div class="kpi-change up">+2.1pp</div><div class="kpi-context">vs LY same period</div></div>
+            <div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+2.1pp</div><div class="kpi-context">vs LY same period</div></div>
           </div>
-          <div class="kpi-card violet">
+          <div class="kpi-card violet state-positive">
             <div class="kpi-top"><div><div class="kpi-label">Net Sales MTD</div><div class="kpi-value">Rp 94.7B</div></div><div class="kpi-icon" style="background:var(--violet-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--violet-500)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div></div>
-            <div class="kpi-bottom"><div class="kpi-change up">+8.3%</div><div class="kpi-context">MoM</div></div>
+            <div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+8.3%</div><div class="kpi-context">MoM</div></div>
           </div>
         </div>
       </div>
 
-      <!-- Tactical KPI - UPDATED: replaced Active SKU with Avg Invoice Value -->
+      <!-- Tactical KPI -->
       <div>
         <div class="kpi-section-label tact">Tactical KPI</div>
         <div class="kpi-strip kpi-strip-4">
-          <div class="kpi-card teal">
+          <div class="kpi-card teal state-positive">
             <div class="kpi-top"><div><div class="kpi-label">Active Customers MTD</div><div class="kpi-value">1,247</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div>
-            <div class="kpi-bottom"><div class="kpi-change up">+42</div><div class="kpi-context">vs LM</div></div>
+            <div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+42</div><div class="kpi-context">vs LM</div></div>
           </div>
-          <div class="kpi-card navy">
+          <div class="kpi-card navy state-positive">
             <div class="kpi-top"><div><div class="kpi-label">Avg Invoice Value MTD</div><div class="kpi-value">Rp 76.2M</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div>
-            <div class="kpi-bottom"><div class="kpi-change up">+3.8%</div><div class="kpi-context">vs L3M avg</div></div>
+            <div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+3.8%</div><div class="kpi-context">vs L3M avg</div></div>
           </div>
-          <div class="kpi-card emerald">
+          <div class="kpi-card emerald state-positive">
             <div class="kpi-top"><div><div class="kpi-label">Productive Customers MTD</div><div class="kpi-value">982</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div></div>
             <div class="kpi-bottom"><div class="kpi-change up">78.7%</div><div class="kpi-context">productivity rate</div></div>
           </div>
@@ -406,46 +439,31 @@ svg{display:block;flex-shrink:0}
 
       <!-- L12M Trend -->
       <div class="card">
-        <div class="card-header">
-          <div class="card-icon" style="background:var(--navy-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div>
-          <div>
-            <div class="card-title">L12M Net Sales Trend &amp; Achievement</div>
-            <div class="card-subtitle">Last 12 months &#183; actual vs target &#183; 3-month rolling avg</div>
-          </div>
-          <span class="card-badge badge-navy" style="margin-left:auto">Strategic</span>
-        </div>
+        <div class="card-header"><div class="card-icon" style="background:var(--navy-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div><div><div class="card-title">L12M Net Sales Trend &amp; Achievement</div><div class="card-subtitle">Last 12 months &#183; actual vs target &#183; 3-month rolling avg</div></div><span class="card-badge badge-navy" style="margin-left:auto">Strategic</span></div>
         <div class="card-body" style="padding:16px 20px">
           <svg width="100%" height="220" viewBox="0 0 900 220" preserveAspectRatio="none">
-            <text x="42" y="22" font-size="9" fill="#9ca3af" text-anchor="end">100B</text>
-            <text x="42" y="72" font-size="9" fill="#9ca3af" text-anchor="end">75B</text>
-            <text x="42" y="122" font-size="9" fill="#9ca3af" text-anchor="end">50B</text>
-            <text x="42" y="172" font-size="9" fill="#9ca3af" text-anchor="end">25B</text>
-            <line x1="50" y1="20" x2="880" y2="20" stroke="#f3f4f6"/>
-            <line x1="50" y1="70" x2="880" y2="70" stroke="#f3f4f6"/>
-            <line x1="50" y1="120" x2="880" y2="120" stroke="#f3f4f6"/>
-            <line x1="50" y1="170" x2="880" y2="170" stroke="#e5e7eb"/>
+            <line x1="50" y1="20" x2="880" y2="20" stroke="#f3f4f6"/><line x1="50" y1="70" x2="880" y2="70" stroke="#f3f4f6"/><line x1="50" y1="120" x2="880" y2="120" stroke="#f3f4f6"/><line x1="50" y1="170" x2="880" y2="170" stroke="#e5e7eb"/>
+            <text x="42" y="22" font-size="9" fill="#9ca3af" text-anchor="end">100B</text><text x="42" y="72" font-size="9" fill="#9ca3af" text-anchor="end">75B</text><text x="42" y="122" font-size="9" fill="#9ca3af" text-anchor="end">50B</text><text x="42" y="172" font-size="9" fill="#9ca3af" text-anchor="end">25B</text>
+            <!-- Target (dashed gray) -->
             <polyline points="80,90 150,88 220,86 290,84 360,82 430,80 500,78 570,76 640,74 710,72 780,70 850,68" fill="none" stroke="#9ca3af" stroke-width="1.8" stroke-dasharray="6,3"/>
+            <!-- 3M Rolling (amber) -->
             <polyline points="80,108 150,102 220,96 290,92 360,86 430,82 500,76 570,72 640,68 710,64 780,58 850,52" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
-            <polyline points="80,116 150,108 220,98 290,90 360,82 430,78 500,72 570,66 640,60 710,54 780,48 850,42" fill="none" stroke="#10b981" stroke-width="2.8" stroke-linecap="round"/>
-            <g fill="#10b981"><circle cx="80" cy="116" r="3"/><circle cx="150" cy="108" r="3"/><circle cx="220" cy="98" r="3"/><circle cx="290" cy="90" r="3"/><circle cx="360" cy="82" r="3"/><circle cx="430" cy="78" r="3"/><circle cx="500" cy="72" r="3"/><circle cx="570" cy="66" r="3"/><circle cx="640" cy="60" r="3"/><circle cx="710" cy="54" r="3"/><circle cx="780" cy="48" r="3"/><circle cx="850" cy="42" r="4.5" fill="white" stroke="#10b981" stroke-width="2"/></g>
-            <g font-size="9" fill="#9ca3af" text-anchor="middle"><text x="80" y="195">Nov&#39;23</text><text x="150" y="195">Dec&#39;23</text><text x="220" y="195">Jan&#39;24</text><text x="290" y="195">Feb&#39;24</text><text x="360" y="195">Mar&#39;24</text><text x="430" y="195">Apr&#39;24</text><text x="500" y="195">May&#39;24</text><text x="570" y="195">Jun&#39;24</text><text x="640" y="195">Jul&#39;24</text><text x="710" y="195">Aug&#39;24</text><text x="780" y="195">Sep&#39;24</text><text x="850" y="195">Oct&#39;24</text></g>
+            <!-- Actual (emerald - positive signal) -->
+            <polyline points="80,116 150,108 220,98 290,90 360,82 430,78 500,72 570,66 640,60 710,54 780,48 850,42" fill="none" stroke="var(--emerald-500)" stroke-width="2.8" stroke-linecap="round"/>
+            <!-- Area fill for positive territory -->
+            <polygon points="80,116 150,108 220,98 290,90 360,82 430,78 500,72 570,66 640,60 710,54 780,48 850,42 850,170 80,170" fill="url(#gradPositive)" opacity=".12"/>
+            <defs><linearGradient id="gradPositive" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#12a366"/><stop offset="100%" stop-color="#12a366" stop-opacity="0"/></linearGradient></defs>
+            <g fill="var(--emerald-500)"><circle cx="80" cy="116" r="3"/><circle cx="150" cy="108" r="3"/><circle cx="220" cy="98" r="3"/><circle cx="290" cy="90" r="3"/><circle cx="360" cy="82" r="3"/><circle cx="430" cy="78" r="3"/><circle cx="500" cy="72" r="3"/><circle cx="570" cy="66" r="3"/><circle cx="640" cy="60" r="3"/><circle cx="710" cy="54" r="3"/><circle cx="780" cy="48" r="3"/><circle cx="850" cy="42" r="4.5" fill="white" stroke="var(--emerald-500)" stroke-width="2"/></g>
+            <g font-size="9" fill="#9ca3af" text-anchor="middle"><text x="80" y="195">Nov</text><text x="150" y="195">Dec</text><text x="220" y="195">Jan</text><text x="290" y="195">Feb</text><text x="360" y="195">Mar</text><text x="430" y="195">Apr</text><text x="500" y="195">May</text><text x="570" y="195">Jun</text><text x="640" y="195">Jul</text><text x="710" y="195">Aug</text><text x="780" y="195">Sep</text><text x="850" y="195">Oct</text></g>
           </svg>
-          <div class="chart-legend">
-            <div class="chart-legend-item"><span class="chart-legend-line" style="background:#10b981"></span>Net Sales (Actual)</div>
-            <div class="chart-legend-item"><span class="chart-legend-line" style="background:#f59e0b"></span>3-Month Rolling Avg</div>
-            <div class="chart-legend-item"><span class="chart-legend-line" style="background:#9ca3af;opacity:.7"></span>Target</div>
-          </div>
+          <div class="chart-legend"><div class="chart-legend-item"><span class="chart-legend-line" style="background:var(--emerald-500)"></span>Net Sales (Actual)</div><div class="chart-legend-item"><span class="chart-legend-line" style="background:#f59e0b"></span>3-Month Rolling Avg</div><div class="chart-legend-item"><span class="chart-legend-line" style="background:#9ca3af;opacity:.7"></span>Target</div></div>
         </div>
       </div>
 
-      <!-- Top Region + Top Product Subgroup -->
-      <div class="row" style="min-height:240px">
+      <!-- Top Region + Top Product -->
+      <div class="row" style="min-height:220px">
         <div class="card f1">
-          <div class="card-header">
-            <div class="card-icon" style="background:var(--navy-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/></svg></div>
-            <div class="card-title">Top Region by Net Sales</div>
-            <span class="card-badge badge-navy">YTD</span>
-          </div>
+          <div class="card-header"><div class="card-icon" style="background:var(--navy-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/></svg></div><div class="card-title">Top Region by Net Sales</div><span class="card-badge badge-navy">YTD</span></div>
           <div class="card-body" style="padding:12px 16px">
             <div class="rank-row"><div class="rank-label">Jawa Barat</div><div class="rank-bar"><div class="rank-fill" style="width:100%;background:var(--navy-500)">Rp 218.4B</div></div><div class="rank-val">25.8%</div></div>
             <div class="rank-row"><div class="rank-label">DKI Jakarta</div><div class="rank-bar"><div class="rank-fill" style="width:88%;background:var(--navy-400)">Rp 192.1B</div></div><div class="rank-val">22.7%</div></div>
@@ -455,11 +473,7 @@ svg{display:block;flex-shrink:0}
           </div>
         </div>
         <div class="card f1">
-          <div class="card-header">
-            <div class="card-icon" style="background:var(--emerald-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div>
-            <div class="card-title">Top Product Sub-Group</div>
-            <span class="card-badge badge-emerald">YTD</span>
-          </div>
+          <div class="card-header"><div class="card-icon" style="background:var(--emerald-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div><div class="card-title">Top Product Sub-Group</div><span class="card-badge badge-emerald">YTD</span></div>
           <div class="card-body" style="padding:12px 16px">
             <div class="rank-row"><div class="rank-label">ACE Inhibitor</div><div class="rank-bar"><div class="rank-fill" style="width:100%;background:var(--emerald-500)">Rp 184.2B</div></div><div class="rank-val">21.7%</div></div>
             <div class="rank-row"><div class="rank-label">Statin</div><div class="rank-bar"><div class="rank-fill" style="width:78%;background:var(--emerald-400)">Rp 142.6B</div></div><div class="rank-val">16.8%</div></div>
@@ -470,10 +484,7 @@ svg{display:block;flex-shrink:0}
         </div>
       </div>
 
-      <div class="insight-strip">
-        <svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <span class="insight-text"><strong>AI Insight:</strong> Net sales tracking <strong>+12.4% YoY</strong> dengan target achievement <strong>82.4%</strong> on-track. <strong>Jawa Barat</strong> &amp; <strong>DKI Jakarta</strong> kontribusi 48.5% total. <strong>ACE Inhibitor</strong> subgroup dominan (21.7%). Avg Invoice Value <strong>Rp 76.2M</strong> (+3.8% vs L3M).</span>
-      </div>
+      <div class="insight-strip"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>AI Insight:</strong> Net sales tracking <strong>+12.4% YoY</strong> dengan target achievement <strong>82.4%</strong> on-track. <strong>Jawa Barat</strong> &amp; <strong>DKI Jakarta</strong> kontribusi 48.5% total. Avg Invoice Value <strong>Rp 76.2M</strong> (+3.8% vs L3M).</span></div>
     </div>
     <!-- END OVERVIEW -->
 
@@ -482,10 +493,7 @@ svg{display:block;flex-shrink:0}
       <div class="filter-state" id="fs-executive"></div>
       <div class="story-strip">
         <div class="story-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
-        <div class="story-content">
-          <div class="story-headline">Executive Summary &#8212; YTD 2024</div>
-          <div class="story-sub">Net Sales +12.4% YoY &#183; Target Achievement 82.4% &#183; 1,247 Active Customers MTD</div>
-        </div>
+        <div class="story-content"><div class="story-headline">Executive Summary &#8212; YTD 2024</div><div class="story-sub">Net Sales +12.4% YoY &#183; Target Achievement 82.4% &#183; 1,247 Active Customers MTD</div></div>
         <div class="story-metrics">
           <div class="story-metric"><div class="story-metric-value">Rp 847.2B</div><div class="story-metric-label">Net Sales YTD</div><div class="story-metric-change"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+12.4% YoY</div></div>
           <div class="story-metric"><div class="story-metric-value">82.4%</div><div class="story-metric-label">Target Achievement</div><div class="story-metric-change"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>On Track</div></div>
@@ -494,11 +502,11 @@ svg{display:block;flex-shrink:0}
       <div>
         <div class="kpi-section-label exec">Executive KPI</div>
         <div class="kpi-strip kpi-strip-5">
-          <div class="kpi-card navy"><div class="kpi-top"><div><div class="kpi-label">Net Sales YTD</div><div class="kpi-value">Rp 847.2B</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+12.4%</div><div class="kpi-context">vs PY YTD</div></div></div>
-          <div class="kpi-card teal"><div class="kpi-top"><div><div class="kpi-label">Net Sales Growth YoY</div><div class="kpi-value">+12.4%</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">Strong</div><div class="kpi-context">growth signal</div></div></div>
-          <div class="kpi-card emerald"><div class="kpi-top"><div><div class="kpi-label">Target Achievement YTD</div><div class="kpi-value">82.4%</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+2.1pp</div><div class="kpi-context">vs LY same period</div></div></div>
-          <div class="kpi-card violet"><div class="kpi-top"><div><div class="kpi-label">Net Sales QTD</div><div class="kpi-value">Rp 218.4B</div></div><div class="kpi-icon" style="background:var(--violet-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--violet-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+9.4%</div><div class="kpi-context">QoQ</div></div></div>
-          <div class="kpi-card amber"><div class="kpi-top"><div><div class="kpi-label">Net Sales MTD</div><div class="kpi-value">Rp 94.7B</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+8.3% MoM</div><div class="kpi-context">+5.7% YoY Monthly</div></div></div>
+          <div class="kpi-card navy state-positive"><div class="kpi-top"><div><div class="kpi-label">Net Sales YTD</div><div class="kpi-value">Rp 847.2B</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+12.4%</div><div class="kpi-context">vs PY YTD</div></div></div>
+          <div class="kpi-card teal state-positive"><div class="kpi-top"><div><div class="kpi-label">Growth YoY</div><div class="kpi-value">+12.4%</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">Strong</div><div class="kpi-context">growth signal</div></div></div>
+          <div class="kpi-card emerald state-positive"><div class="kpi-top"><div><div class="kpi-label">Target Achv YTD</div><div class="kpi-value">82.4%</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+2.1pp</div><div class="kpi-context">vs LY</div></div></div>
+          <div class="kpi-card violet state-positive"><div class="kpi-top"><div><div class="kpi-label">Net Sales QTD</div><div class="kpi-value">Rp 218.4B</div></div><div class="kpi-icon" style="background:var(--violet-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--violet-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+9.4%</div><div class="kpi-context">QoQ</div></div></div>
+          <div class="kpi-card amber state-positive"><div class="kpi-top"><div><div class="kpi-label">Net Sales MTD</div><div class="kpi-value">Rp 94.7B</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+8.3%</div><div class="kpi-context">MoM</div></div></div>
         </div>
       </div>
       <!-- Achievement + Mix -->
@@ -506,11 +514,11 @@ svg{display:block;flex-shrink:0}
         <div class="card" style="flex:2;min-width:0">
           <div class="card-header"><div class="card-icon" style="background:var(--navy-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><div class="card-title">Target Achievement YTD &#8212; by Product Sub-Group</div><span class="card-badge badge-navy" style="margin-left:auto">TARGET dataset</span></div>
           <div class="card-body" style="padding:14px 18px">
-            <div style="padding:0;border:none"><div class="target-row"><span class="target-label">ACE Inhibitor</span><span class="target-pct text-emerald">112%</span></div><div class="target-bar-wrap"><div class="target-bar-fill" style="width:100%;background:var(--emerald-500)"></div></div><div class="target-meta"><span>Actual: Rp 184.2B</span><span>Target: Rp 164.5B</span></div></div>
-            <div style="padding:0;border:none;margin-top:10px"><div class="target-row"><span class="target-label">Statin</span><span class="target-pct text-emerald">98%</span></div><div class="target-bar-wrap"><div class="target-bar-fill" style="width:98%;background:var(--teal-500)"></div></div><div class="target-meta"><span>Actual: Rp 142.6B</span><span>Target: Rp 145.5B</span></div></div>
-            <div style="padding:0;border:none;margin-top:10px"><div class="target-row"><span class="target-label">Oral Antidiabetic</span><span class="target-pct text-emerald">94%</span></div><div class="target-bar-wrap"><div class="target-bar-fill" style="width:94%;background:var(--teal-400)"></div></div><div class="target-meta"><span>Actual: Rp 118.4B</span><span>Target: Rp 126.0B</span></div></div>
-            <div style="padding:0;border:none;margin-top:10px"><div class="target-row"><span class="target-label">Insulin</span><span class="target-pct text-amber">76%</span></div><div class="target-bar-wrap"><div class="target-bar-fill" style="width:76%;background:var(--amber-400)"></div></div><div class="target-meta"><span>Actual: Rp 88.6B</span><span>Target: Rp 116.6B</span></div></div>
-            <div style="padding:0;border:none;margin-top:10px"><div class="target-row"><span class="target-label">Calcium Supplement</span><span class="target-pct text-rose">68%</span></div><div class="target-bar-wrap"><div class="target-bar-fill" style="width:68%;background:var(--rose-400)"></div></div><div class="target-meta"><span>Actual: Rp 76.4B</span><span>Target: Rp 112.4B</span></div></div>
+            <div style="margin-bottom:12px"><div class="target-row"><span class="target-label"><span class="status-indicator positive"></span>ACE Inhibitor</span><span class="target-pct text-emerald">112%</span></div><div class="target-bar-wrap"><div class="target-bar-fill fill-positive" style="width:100%"></div></div><div class="target-meta"><span>Actual: Rp 184.2B</span><span>Target: Rp 164.5B</span></div></div>
+            <div style="margin-bottom:12px"><div class="target-row"><span class="target-label"><span class="status-indicator positive"></span>Statin</span><span class="target-pct text-emerald">98%</span></div><div class="target-bar-wrap"><div class="target-bar-fill fill-positive" style="width:98%"></div></div><div class="target-meta"><span>Actual: Rp 142.6B</span><span>Target: Rp 145.5B</span></div></div>
+            <div style="margin-bottom:12px"><div class="target-row"><span class="target-label"><span class="status-indicator positive"></span>Oral Antidiabetic</span><span class="target-pct text-emerald">94%</span></div><div class="target-bar-wrap"><div class="target-bar-fill fill-positive" style="width:94%"></div></div><div class="target-meta"><span>Actual: Rp 118.4B</span><span>Target: Rp 126.0B</span></div></div>
+            <div style="margin-bottom:12px"><div class="target-row"><span class="target-label"><span class="status-indicator warning"></span>Insulin</span><span class="target-pct text-amber">76%</span></div><div class="target-bar-wrap"><div class="target-bar-fill fill-warning" style="width:76%"></div></div><div class="target-meta"><span>Actual: Rp 88.6B</span><span>Target: Rp 116.6B</span></div></div>
+            <div><div class="target-row"><span class="target-label"><span class="status-indicator negative"></span>Calcium Supplement</span><span class="target-pct text-rose">68%</span></div><div class="target-bar-wrap"><div class="target-bar-fill fill-negative" style="width:68%"></div></div><div class="target-meta"><span>Actual: Rp 76.4B</span><span>Target: Rp 112.4B</span></div></div>
           </div>
         </div>
         <div class="card" style="flex:1;min-width:0">
@@ -528,28 +536,23 @@ svg{display:block;flex-shrink:0}
           </div>
         </div>
       </div>
-      <!-- Top Customers -->
+      <!-- Top Customers with row highlights -->
       <div class="card">
         <div class="card-header"><div class="card-icon" style="background:var(--teal-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="card-title">Top 10 Customers &#8212; YTD Net Sales</div><span class="card-badge badge-teal" style="margin-left:auto">Concentration: 28.4%</span></div>
-        <div class="card-body" style="padding:0">
-          <table class="data-table">
-            <thead><tr><th>#</th><th>Customer</th><th>City</th><th>Channel</th><th class="num">Net Sales YTD</th><th class="num">YoY</th><th class="num">Share</th></tr></thead>
-            <tbody>
-              <tr><td>1</td><td><strong>RS Cipto Mangunkusumo</strong></td><td>Jakarta</td><td><span class="tag badge-navy">Hospital</span></td><td class="num">Rp 38.4B</td><td class="num text-emerald">+14.2%</td><td class="num">4.5%</td></tr>
-              <tr><td>2</td><td><strong>RS Hasan Sadikin</strong></td><td>Bandung</td><td><span class="tag badge-navy">Hospital</span></td><td class="num">Rp 32.1B</td><td class="num text-emerald">+9.8%</td><td class="num">3.8%</td></tr>
-              <tr><td>3</td><td><strong>Kimia Farma Apotek</strong></td><td>Jakarta</td><td><span class="tag badge-teal">Pharmacy</span></td><td class="num">Rp 28.7B</td><td class="num text-emerald">+7.2%</td><td class="num">3.4%</td></tr>
-              <tr><td>4</td><td><strong>RSUP Dr Sardjito</strong></td><td>Yogyakarta</td><td><span class="tag badge-navy">Hospital</span></td><td class="num">Rp 26.2B</td><td class="num text-emerald">+7.3%</td><td class="num">3.1%</td></tr>
-              <tr><td>5</td><td><strong>RS Dr Soetomo</strong></td><td>Surabaya</td><td><span class="tag badge-navy">Hospital</span></td><td class="num">Rp 24.8B</td><td class="num text-rose">-2.1%</td><td class="num">2.9%</td></tr>
-              <tr><td>6</td><td><strong>RS Sanglah</strong></td><td>Denpasar</td><td><span class="tag badge-navy">Hospital</span></td><td class="num">Rp 22.6B</td><td class="num text-emerald">+18.6%</td><td class="num">2.7%</td></tr>
-              <tr><td>7</td><td><strong>Apotek K-24</strong></td><td>Surabaya</td><td><span class="tag badge-teal">Pharmacy</span></td><td class="num">Rp 19.4B</td><td class="num text-emerald">+12.8%</td><td class="num">2.3%</td></tr>
-              <tr><td>8</td><td><strong>RS Dr Kariadi</strong></td><td>Semarang</td><td><span class="tag badge-navy">Hospital</span></td><td class="num">Rp 17.8B</td><td class="num text-emerald">+6.4%</td><td class="num">2.1%</td></tr>
-              <tr><td>9</td><td><strong>Klinik Pratama DKI</strong></td><td>Jakarta</td><td><span class="tag badge-emerald">Clinic</span></td><td class="num">Rp 16.2B</td><td class="num text-emerald">+22.1%</td><td class="num">1.9%</td></tr>
-              <tr><td>10</td><td><strong>RS Premier Bintaro</strong></td><td>Tangerang</td><td><span class="tag badge-navy">Hospital</span></td><td class="num">Rp 14.7B</td><td class="num text-emerald">+4.8%</td><td class="num">1.7%</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <div class="card-body" style="padding:0"><table class="data-table"><thead><tr><th>#</th><th>Customer</th><th>City</th><th>Channel</th><th class="num">Net Sales YTD</th><th class="num">YoY</th><th class="num">Share</th></tr></thead><tbody>
+          <tr><td>1</td><td><strong>RS Cipto Mangunkusumo</strong></td><td>Jakarta</td><td><span class="tag badge-navy">Hospital</span></td><td class="num">Rp 38.4B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+14.2%</td><td class="num">4.5%</td></tr>
+          <tr><td>2</td><td><strong>RS Hasan Sadikin</strong></td><td>Bandung</td><td><span class="tag badge-navy">Hospital</span></td><td class="num">Rp 32.1B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+9.8%</td><td class="num">3.8%</td></tr>
+          <tr><td>3</td><td><strong>Kimia Farma Apotek</strong></td><td>Jakarta</td><td><span class="tag badge-teal">Pharmacy</span></td><td class="num">Rp 28.7B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+7.2%</td><td class="num">3.4%</td></tr>
+          <tr><td>4</td><td><strong>RSUP Dr Sardjito</strong></td><td>Yogyakarta</td><td><span class="tag badge-navy">Hospital</span></td><td class="num">Rp 26.2B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+7.3%</td><td class="num">3.1%</td></tr>
+          <tr class="row-negative"><td>5</td><td><strong><span class="status-indicator negative"></span>RS Dr Soetomo</strong></td><td>Surabaya</td><td><span class="tag badge-navy">Hospital</span></td><td class="num">Rp 24.8B</td><td class="num text-rose"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="6 9 12 15 18 9"/></svg>-2.1%</td><td class="num">2.9%</td></tr>
+          <tr><td>6</td><td><strong>RS Sanglah</strong></td><td>Denpasar</td><td><span class="tag badge-navy">Hospital</span></td><td class="num">Rp 22.6B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+18.6%</td><td class="num">2.7%</td></tr>
+          <tr><td>7</td><td><strong>Apotek K-24</strong></td><td>Surabaya</td><td><span class="tag badge-teal">Pharmacy</span></td><td class="num">Rp 19.4B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+12.8%</td><td class="num">2.3%</td></tr>
+          <tr><td>8</td><td><strong>RS Dr Kariadi</strong></td><td>Semarang</td><td><span class="tag badge-navy">Hospital</span></td><td class="num">Rp 17.8B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+6.4%</td><td class="num">2.1%</td></tr>
+          <tr><td>9</td><td><strong>Klinik Pratama DKI</strong></td><td>Jakarta</td><td><span class="tag badge-emerald">Clinic</span></td><td class="num">Rp 16.2B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+22.1%</td><td class="num">1.9%</td></tr>
+          <tr><td>10</td><td><strong>RS Premier Bintaro</strong></td><td>Tangerang</td><td><span class="tag badge-navy">Hospital</span></td><td class="num">Rp 14.7B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+4.8%</td><td class="num">1.7%</td></tr>
+        </tbody></table></div>
       </div>
-      <div class="insight-strip"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Executive Highlight:</strong> <strong>ACE Inhibitor</strong> exceeds target (112%), <strong>Calcium Supplement</strong> at risk (68%). Top-10 customers contribute <strong>28.4%</strong>; <strong>RS Dr Soetomo</strong> declining (-2.1%) &#8212; KAM follow-up.</span></div>
+      <div class="insight-strip insight-warning"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Executive Alert:</strong> <span class="status-indicator positive"></span><strong>ACE Inhibitor</strong> exceeds target (112%). <span class="status-indicator negative"></span><strong>Calcium Supplement at risk</strong> (68% &#8212; focus required). <span class="status-indicator negative"></span><strong>RS Dr Soetomo</strong> declining (-2.1%) &#8212; KAM follow-up needed.</span></div>
     </div>
     <!-- END EXECUTIVE -->
 
@@ -559,37 +562,41 @@ svg{display:block;flex-shrink:0}
       <div>
         <div class="kpi-section-label exec">Strategic KPI &#183; L12M Window</div>
         <div class="kpi-strip kpi-strip-5">
-          <div class="kpi-card navy"><div class="kpi-top"><div><div class="kpi-label">L12M Net Sales</div><div class="kpi-value">Rp 982B</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+11.6%</div><div class="kpi-context">vs prior L12M</div></div></div>
-          <div class="kpi-card teal"><div class="kpi-top"><div><div class="kpi-label">3M Rolling Avg</div><div class="kpi-value">Rp 89.4B</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+5.6%</div><div class="kpi-context">vs prior 3M</div></div></div>
-          <div class="kpi-card emerald"><div class="kpi-top"><div><div class="kpi-label">Avg Monthly Growth</div><div class="kpi-value">+1.2%</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">L12M MoM avg</div><div class="kpi-context">consistent</div></div></div>
-          <div class="kpi-card violet"><div class="kpi-top"><div><div class="kpi-label">Target Pace YTD</div><div class="kpi-value">+2.1pp</div></div><div class="kpi-icon" style="background:var(--violet-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--violet-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">82.4% achieved</div><div class="kpi-context">at month 10/12</div></div></div>
-          <div class="kpi-card amber"><div class="kpi-top"><div><div class="kpi-label">FY Forecast</div><div class="kpi-value">Rp 1.04T</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">102%</div><div class="kpi-context">vs FY target</div></div></div>
+          <div class="kpi-card navy state-positive"><div class="kpi-top"><div><div class="kpi-label">L12M Net Sales</div><div class="kpi-value">Rp 982B</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+11.6%</div><div class="kpi-context">vs prior L12M</div></div></div>
+          <div class="kpi-card teal state-positive"><div class="kpi-top"><div><div class="kpi-label">3M Rolling Avg</div><div class="kpi-value">Rp 89.4B</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+5.6%</div><div class="kpi-context">vs prior 3M</div></div></div>
+          <div class="kpi-card emerald state-positive"><div class="kpi-top"><div><div class="kpi-label">Avg Monthly Growth</div><div class="kpi-value">+1.2%</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">consistent</div><div class="kpi-context">L12M MoM</div></div></div>
+          <div class="kpi-card violet state-positive"><div class="kpi-top"><div><div class="kpi-label">Target Pace YTD</div><div class="kpi-value">+2.1pp</div></div><div class="kpi-icon" style="background:var(--violet-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--violet-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">82.4% achieved</div><div class="kpi-context">month 10/12</div></div></div>
+          <div class="kpi-card amber state-positive"><div class="kpi-top"><div><div class="kpi-label">FY Forecast</div><div class="kpi-value">Rp 1.04T</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">102%</div><div class="kpi-context">vs FY target</div></div></div>
         </div>
       </div>
+      <!-- L12M Chart -->
       <div class="card">
-        <div class="card-header"><div class="card-icon" style="background:var(--navy-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div><div><div class="card-title">L12M Trend &#8212; Net Sales &#183; 3M Rolling Avg &#183; Target</div><div class="card-subtitle">Detect growth pattern, momentum, and pace</div></div></div>
+        <div class="card-header"><div class="card-icon" style="background:var(--navy-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div><div><div class="card-title">L12M Trend &#8212; Net Sales &#183; 3M Rolling &#183; Target</div><div class="card-subtitle">Detect growth pattern, momentum, and pace</div></div></div>
         <div class="card-body" style="padding:16px 20px">
           <svg width="100%" height="220" viewBox="0 0 900 220" preserveAspectRatio="none">
             <line x1="50" y1="20" x2="880" y2="20" stroke="#f3f4f6"/><line x1="50" y1="70" x2="880" y2="70" stroke="#f3f4f6"/><line x1="50" y1="120" x2="880" y2="120" stroke="#f3f4f6"/><line x1="50" y1="170" x2="880" y2="170" stroke="#e5e7eb"/>
             <polyline points="80,100 150,96 220,92 290,88 360,84 430,80 500,76 570,72 640,68 710,64 780,60 850,56" fill="none" stroke="#9ca3af" stroke-width="1.8" stroke-dasharray="6,3"/>
             <polyline points="80,118 150,112 220,104 290,98 360,90 430,84 500,76 570,70 640,64 710,58 780,52 850,46" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
-            <polyline points="80,126 150,116 220,104 290,94 360,84 430,78 500,70 570,62 640,54 710,48 780,42 850,36" fill="none" stroke="#10b981" stroke-width="2.8" stroke-linecap="round"/>
-            <g fill="#10b981"><circle cx="80" cy="126" r="3"/><circle cx="150" cy="116" r="3"/><circle cx="220" cy="104" r="3"/><circle cx="290" cy="94" r="3"/><circle cx="360" cy="84" r="3"/><circle cx="430" cy="78" r="3"/><circle cx="500" cy="70" r="3"/><circle cx="570" cy="62" r="3"/><circle cx="640" cy="54" r="3"/><circle cx="710" cy="48" r="3"/><circle cx="780" cy="42" r="3"/><circle cx="850" cy="36" r="4.5" fill="white" stroke="#10b981" stroke-width="2"/></g>
+            <polygon points="80,126 150,116 220,104 290,94 360,84 430,78 500,70 570,62 640,54 710,48 780,42 850,36 850,170 80,170" fill="url(#gradPositive2)" opacity=".1"/>
+            <defs><linearGradient id="gradPositive2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#12a366"/><stop offset="100%" stop-color="#12a366" stop-opacity="0"/></linearGradient></defs>
+            <polyline points="80,126 150,116 220,104 290,94 360,84 430,78 500,70 570,62 640,54 710,48 780,42 850,36" fill="none" stroke="var(--emerald-500)" stroke-width="2.8" stroke-linecap="round"/>
+            <g fill="var(--emerald-500)"><circle cx="80" cy="126" r="3"/><circle cx="150" cy="116" r="3"/><circle cx="220" cy="104" r="3"/><circle cx="290" cy="94" r="3"/><circle cx="360" cy="84" r="3"/><circle cx="430" cy="78" r="3"/><circle cx="500" cy="70" r="3"/><circle cx="570" cy="62" r="3"/><circle cx="640" cy="54" r="3"/><circle cx="710" cy="48" r="3"/><circle cx="780" cy="42" r="3"/><circle cx="850" cy="36" r="4.5" fill="white" stroke="var(--emerald-500)" stroke-width="2"/></g>
             <g font-size="9" fill="#9ca3af" text-anchor="middle"><text x="80" y="195">Nov</text><text x="150" y="195">Dec</text><text x="220" y="195">Jan</text><text x="290" y="195">Feb</text><text x="360" y="195">Mar</text><text x="430" y="195">Apr</text><text x="500" y="195">May</text><text x="570" y="195">Jun</text><text x="640" y="195">Jul</text><text x="710" y="195">Aug</text><text x="780" y="195">Sep</text><text x="850" y="195">Oct</text></g>
           </svg>
-          <div class="chart-legend"><div class="chart-legend-item"><span class="chart-legend-line" style="background:#10b981"></span>Actual</div><div class="chart-legend-item"><span class="chart-legend-line" style="background:#f59e0b"></span>3M Rolling</div><div class="chart-legend-item"><span class="chart-legend-line" style="background:#9ca3af;opacity:.7"></span>Target</div></div>
+          <div class="chart-legend"><div class="chart-legend-item"><span class="chart-legend-line" style="background:var(--emerald-500)"></span>Actual</div><div class="chart-legend-item"><span class="chart-legend-line" style="background:#f59e0b"></span>3M Rolling</div><div class="chart-legend-item"><span class="chart-legend-line" style="background:#9ca3af;opacity:.7"></span>Target</div></div>
         </div>
       </div>
+      <!-- Momentum + Territory -->
       <div class="row" style="min-height:240px">
         <div class="card f1">
           <div class="card-header"><div class="card-icon" style="background:var(--emerald-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="card-title">Product Sub-Group Momentum</div><span class="card-badge badge-emerald" style="margin-left:auto">YoY YTD</span></div>
           <div class="card-body" style="padding:0"><table class="data-table"><thead><tr><th>Sub-Group</th><th class="num">YTD</th><th class="num">YoY</th><th>Momentum</th></tr></thead><tbody>
-            <tr><td><strong>ACE Inhibitor</strong></td><td class="num">Rp 184.2B</td><td class="num text-emerald">+18.4%</td><td><span class="tag badge-emerald">Strong</span></td></tr>
-            <tr><td><strong>Statin</strong></td><td class="num">Rp 142.6B</td><td class="num text-emerald">+12.1%</td><td><span class="tag badge-emerald">Strong</span></td></tr>
-            <tr><td><strong>Oral Antidiabetic</strong></td><td class="num">Rp 118.4B</td><td class="num text-emerald">+8.7%</td><td><span class="tag badge-teal">Up</span></td></tr>
+            <tr><td><strong>ACE Inhibitor</strong></td><td class="num">Rp 184.2B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+18.4%</td><td><span class="tag badge-emerald"><span class="status-indicator positive"></span>Strong</span></td></tr>
+            <tr><td><strong>Statin</strong></td><td class="num">Rp 142.6B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+12.1%</td><td><span class="tag badge-emerald"><span class="status-indicator positive"></span>Strong</span></td></tr>
+            <tr><td><strong>Oral Antidiabetic</strong></td><td class="num">Rp 118.4B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+8.7%</td><td><span class="tag badge-teal">Up</span></td></tr>
             <tr><td><strong>Insulin</strong></td><td class="num">Rp 88.6B</td><td class="num text-emerald">+4.3%</td><td><span class="tag badge-teal">Stable</span></td></tr>
-            <tr><td><strong>Calcium Suppl.</strong></td><td class="num">Rp 76.4B</td><td class="num text-rose">-2.1%</td><td><span class="tag badge-rose">Decline</span></td></tr>
-            <tr><td><strong>Beta Blocker</strong></td><td class="num">Rp 48.6B</td><td class="num text-emerald">+22.4%</td><td><span class="tag badge-emerald">Star</span></td></tr>
+            <tr class="row-negative"><td><strong><span class="status-indicator negative"></span>Calcium Suppl.</strong></td><td class="num">Rp 76.4B</td><td class="num text-rose"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="6 9 12 15 18 9"/></svg>-2.1%</td><td><span class="tag badge-rose"><span class="status-indicator negative"></span>Decline</span></td></tr>
+            <tr><td><strong>Beta Blocker</strong></td><td class="num">Rp 48.6B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+22.4%</td><td><span class="tag badge-emerald"><span class="status-indicator positive"></span>Star</span></td></tr>
           </tbody></table></div>
         </div>
         <div class="card f1">
@@ -608,7 +615,7 @@ svg{display:block;flex-shrink:0}
           </div>
         </div>
       </div>
-      <div class="insight-strip"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Strategic Insight:</strong> Avg monthly growth +1.2% L12M. <strong>Beta Blocker</strong> star momentum (+22.4%), <strong>Calcium Supp</strong> decline (-2.1%). FY forecast on track at 102%.</span></div>
+      <div class="insight-strip insight-danger"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="var(--rose-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Strategic Alert:</strong> <span class="status-indicator positive"></span><strong>Beta Blocker</strong> star momentum (+22.4%). <span class="status-indicator negative"></span><strong>Calcium Supp declining</strong> (-2.1%) &#8212; requires intervention. FY forecast on track at 102%.</span></div>
     </div>
     <!-- END STRATEGIC -->
 
@@ -619,92 +626,92 @@ svg{display:block;flex-shrink:0}
         <div class="kpi-section-label tact">Territory KPI</div>
         <div class="kpi-strip kpi-strip-5">
           <div class="kpi-card navy"><div class="kpi-top"><div><div class="kpi-label">Active Regions</div><div class="kpi-value">4</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">YTD</div><div class="kpi-context">covered</div></div></div>
-          <div class="kpi-card teal"><div class="kpi-top"><div><div class="kpi-label">Active Provinces</div><div class="kpi-value">7</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">28 cities</div><div class="kpi-context">active</div></div></div>
-          <div class="kpi-card emerald"><div class="kpi-top"><div><div class="kpi-label">Top Province</div><div class="kpi-value">25.8%</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">Jawa Barat</div><div class="kpi-context">share YTD</div></div></div>
-          <div class="kpi-card amber"><div class="kpi-top"><div><div class="kpi-label">Concentration Top-3</div><div class="kpi-value">66.8%</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">Jabar+DKI+Jatim</div><div class="kpi-context">share YTD</div></div></div>
-          <div class="kpi-card rose"><div class="kpi-top"><div><div class="kpi-label">Under-penetrated Cities</div><div class="kpi-value">7</div></div><div class="kpi-icon" style="background:var(--rose-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change down">score &lt;0.7</div><div class="kpi-context">opportunity</div></div></div>
+          <div class="kpi-card teal state-positive"><div class="kpi-top"><div><div class="kpi-label">Active Provinces</div><div class="kpi-value">7</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">28 cities</div><div class="kpi-context">active</div></div></div>
+          <div class="kpi-card emerald state-positive"><div class="kpi-top"><div><div class="kpi-label">Top Province</div><div class="kpi-value">25.8%</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">Jawa Barat</div><div class="kpi-context">share YTD</div></div></div>
+          <div class="kpi-card amber state-warning"><div class="kpi-top"><div><div class="kpi-label">Concentration Top-3</div><div class="kpi-value">66.8%</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change warn">&#9888; high</div><div class="kpi-context">diversify risk</div></div></div>
+          <div class="kpi-card rose state-negative"><div class="kpi-top"><div><div class="kpi-label">Under-penetrated Cities</div><div class="kpi-value">7</div></div><div class="kpi-icon" style="background:var(--rose-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>score &lt;0.7</div><div class="kpi-context">opportunity</div></div></div>
         </div>
       </div>
-      <!-- Province Performance -->
+      <!-- Province Table -->
       <div class="card">
         <div class="card-header"><div class="card-icon" style="background:var(--navy-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/></svg></div><div class="card-title">Territory Performance &#8212; by Province</div><span class="card-badge badge-navy" style="margin-left:auto">YTD</span></div>
         <div class="card-body" style="padding:0"><table class="data-table"><thead><tr><th>Province</th><th>Region</th><th class="num">Net Sales YTD</th><th class="num">YoY</th><th class="num">Active Cust</th><th class="num">Share</th><th>Growth</th></tr></thead><tbody>
-          <tr><td><strong>Jawa Barat</strong></td><td>Region West</td><td class="num">Rp 218.4B</td><td class="num text-emerald">+14.8%</td><td class="num">487</td><td class="num">25.8%</td><td><span class="tag badge-emerald">Strong</span></td></tr>
-          <tr><td><strong>DKI Jakarta</strong></td><td>Region West</td><td class="num">Rp 192.1B</td><td class="num text-emerald">+11.2%</td><td class="num">412</td><td class="num">22.7%</td><td><span class="tag badge-emerald">Strong</span></td></tr>
-          <tr><td><strong>Jawa Timur</strong></td><td>Region East</td><td class="num">Rp 154.8B</td><td class="num text-emerald">+8.4%</td><td class="num">368</td><td class="num">18.3%</td><td><span class="tag badge-teal">Up</span></td></tr>
+          <tr><td><strong>Jawa Barat</strong></td><td>Region West</td><td class="num">Rp 218.4B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+14.8%</td><td class="num">487</td><td class="num">25.8%</td><td><span class="tag badge-emerald"><span class="status-indicator positive"></span>Strong</span></td></tr>
+          <tr><td><strong>DKI Jakarta</strong></td><td>Region West</td><td class="num">Rp 192.1B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+11.2%</td><td class="num">412</td><td class="num">22.7%</td><td><span class="tag badge-emerald"><span class="status-indicator positive"></span>Strong</span></td></tr>
+          <tr><td><strong>Jawa Timur</strong></td><td>Region East</td><td class="num">Rp 154.8B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+8.4%</td><td class="num">368</td><td class="num">18.3%</td><td><span class="tag badge-teal">Up</span></td></tr>
           <tr><td><strong>Jawa Tengah</strong></td><td>Region Central</td><td class="num">Rp 118.6B</td><td class="num text-emerald">+10.6%</td><td class="num">298</td><td class="num">14.0%</td><td><span class="tag badge-teal">Up</span></td></tr>
-          <tr><td><strong>Bali</strong></td><td>Region East</td><td class="num">Rp 82.3B</td><td class="num text-emerald">+18.7%</td><td class="num">186</td><td class="num">9.7%</td><td><span class="tag badge-emerald">Star</span></td></tr>
+          <tr><td><strong>Bali</strong></td><td>Region East</td><td class="num">Rp 82.3B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+18.7%</td><td class="num">186</td><td class="num">9.7%</td><td><span class="tag badge-emerald"><span class="status-indicator positive"></span>Star</span></td></tr>
           <tr><td><strong>DI Yogyakarta</strong></td><td>Region Central</td><td class="num">Rp 51.2B</td><td class="num text-emerald">+9.1%</td><td class="num">142</td><td class="num">6.0%</td><td><span class="tag badge-teal">Stable</span></td></tr>
-          <tr><td><strong>Banten</strong></td><td>Region West</td><td class="num">Rp 29.8B</td><td class="num text-emerald">+6.2%</td><td class="num">98</td><td class="num">3.5%</td><td><span class="tag badge-amber">Slow</span></td></tr>
+          <tr><td><strong>Banten</strong></td><td>Region West</td><td class="num">Rp 29.8B</td><td class="num text-amber">+6.2%</td><td class="num">98</td><td class="num">3.5%</td><td><span class="tag badge-amber"><span class="status-indicator warning"></span>Slow</span></td></tr>
         </tbody></table></div>
       </div>
-      <!-- Whitespace: Relative Performance Gap -->
+      <!-- Whitespace -->
       <div class="card">
-        <div class="card-header"><div class="card-icon" style="background:var(--rose-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--rose-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg></div><div class="card-title">Whitespace Analysis &#8212; Relative Performance Gap</div><span class="card-badge badge-rose" style="margin-left:auto">Score = City Avg/Cust &#247; Province Avg/Cust</span></div>
+        <div class="card-header"><div class="card-icon" style="background:var(--rose-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--rose-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg></div><div class="card-title">Whitespace Analysis &#8212; Relative Performance Gap</div><span class="card-badge badge-rose" style="margin-left:auto">Score = City Avg &#247; Province Avg</span></div>
         <div class="card-body" style="padding:0"><table class="data-table"><thead><tr><th>City</th><th>Province</th><th class="num">Active Cust</th><th class="num">Avg Sales/Cust</th><th class="num">Province Avg</th><th class="num">Score</th><th>Status</th></tr></thead><tbody>
-          <tr><td><strong>Cilegon</strong></td><td>Banten</td><td class="num">8</td><td class="num">Rp 198M</td><td class="num">Rp 304M</td><td class="num text-rose">0.65</td><td><span class="tag badge-rose">Under-penetrated</span></td></tr>
-          <tr><td><strong>Sukabumi</strong></td><td>Jawa Barat</td><td class="num">12</td><td class="num">Rp 267M</td><td class="num">Rp 449M</td><td class="num text-rose">0.59</td><td><span class="tag badge-rose">Under-penetrated</span></td></tr>
-          <tr><td><strong>Tasikmalaya</strong></td><td>Jawa Barat</td><td class="num">9</td><td class="num">Rp 233M</td><td class="num">Rp 449M</td><td class="num text-rose">0.52</td><td><span class="tag badge-rose">Under-penetrated</span></td></tr>
-          <tr><td><strong>Madiun</strong></td><td>Jawa Timur</td><td class="num">11</td><td class="num">Rp 255M</td><td class="num">Rp 421M</td><td class="num text-amber">0.61</td><td><span class="tag badge-amber">Under-penetrated</span></td></tr>
+          <tr class="row-negative"><td><strong><span class="status-indicator negative"></span>Singaraja</strong></td><td>Bali</td><td class="num">6</td><td class="num">Rp 186M</td><td class="num">Rp 443M</td><td class="num text-rose">0.42</td><td><span class="tag badge-rose">Whitespace</span></td></tr>
+          <tr class="row-negative"><td><strong><span class="status-indicator negative"></span>Tasikmalaya</strong></td><td>Jawa Barat</td><td class="num">9</td><td class="num">Rp 233M</td><td class="num">Rp 449M</td><td class="num text-rose">0.52</td><td><span class="tag badge-rose">Under-penetrated</span></td></tr>
+          <tr class="row-negative"><td><strong>Sukabumi</strong></td><td>Jawa Barat</td><td class="num">12</td><td class="num">Rp 267M</td><td class="num">Rp 449M</td><td class="num text-rose">0.59</td><td><span class="tag badge-rose">Under-penetrated</span></td></tr>
+          <tr><td><strong>Madiun</strong></td><td>Jawa Timur</td><td class="num">11</td><td class="num">Rp 255M</td><td class="num">Rp 421M</td><td class="num text-amber">0.61</td><td><span class="tag badge-amber"><span class="status-indicator warning"></span>Under-penetrated</span></td></tr>
+          <tr><td><strong>Cilegon</strong></td><td>Banten</td><td class="num">8</td><td class="num">Rp 198M</td><td class="num">Rp 304M</td><td class="num text-amber">0.65</td><td><span class="tag badge-amber">Under-penetrated</span></td></tr>
           <tr><td><strong>Tegal</strong></td><td>Jawa Tengah</td><td class="num">14</td><td class="num">Rp 264M</td><td class="num">Rp 398M</td><td class="num text-amber">0.66</td><td><span class="tag badge-amber">Under-penetrated</span></td></tr>
-          <tr><td><strong>Singaraja</strong></td><td>Bali</td><td class="num">6</td><td class="num">Rp 186M</td><td class="num">Rp 443M</td><td class="num text-rose">0.42</td><td><span class="tag badge-rose">Whitespace</span></td></tr>
           <tr><td><strong>Kediri</strong></td><td>Jawa Timur</td><td class="num">15</td><td class="num">Rp 278M</td><td class="num">Rp 421M</td><td class="num text-amber">0.66</td><td><span class="tag badge-amber">Under-penetrated</span></td></tr>
         </tbody></table></div>
       </div>
-      <div class="insight-strip"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Territory Insight:</strong> Konsentrasi tinggi di top-3 provinces (66.8%). <strong>Bali</strong> tumbuh tercepat (+18.7%). <strong>Singaraja</strong> (score 0.42) adalah true whitespace. 7 cities under-penetrated &#8212; peluang ekspansi.</span></div>
+      <div class="insight-strip"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Territory Insight:</strong> <span class="status-indicator positive"></span><strong>Bali</strong> fastest growth (+18.7%). <span class="status-indicator negative"></span><strong>Singaraja</strong> (score 0.42) true whitespace. 7 cities under-penetrated &#8212; expansion opportunity.</span></div>
     </div>
     <!-- END TERRITORY -->
 
-    <!-- ===== PAGE: REGION (no branch) ===== -->
+    <!-- ===== PAGE: REGION ===== -->
     <div class="page" id="page-region">
       <div class="filter-state" id="fs-region"></div>
       <div>
         <div class="kpi-section-label tact">Region KPI</div>
         <div class="kpi-strip kpi-strip-5">
           <div class="kpi-card navy"><div class="kpi-top"><div><div class="kpi-label">Active Regions</div><div class="kpi-value">4</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">YTD</div><div class="kpi-context">regions</div></div></div>
-          <div class="kpi-card teal"><div class="kpi-top"><div><div class="kpi-label">Net Sales YTD</div><div class="kpi-value">Rp 847.2B</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+12.4%</div><div class="kpi-context">YoY</div></div></div>
-          <div class="kpi-card emerald"><div class="kpi-top"><div><div class="kpi-label">Target Achievement</div><div class="kpi-value">82.4%</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+2.1pp</div><div class="kpi-context">vs PY</div></div></div>
-          <div class="kpi-card amber"><div class="kpi-top"><div><div class="kpi-label">Active Customers</div><div class="kpi-value">1,991</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+168</div><div class="kpi-context">vs YoY</div></div></div>
-          <div class="kpi-card rose"><div class="kpi-top"><div><div class="kpi-label">Regions Below Target</div><div class="kpi-value">1</div></div><div class="kpi-icon" style="background:var(--rose-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose-500)" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change down">Region West-South</div><div class="kpi-context">78% achv</div></div></div>
+          <div class="kpi-card teal state-positive"><div class="kpi-top"><div><div class="kpi-label">Net Sales YTD</div><div class="kpi-value">Rp 847.2B</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+12.4%</div><div class="kpi-context">YoY</div></div></div>
+          <div class="kpi-card emerald state-positive"><div class="kpi-top"><div><div class="kpi-label">Target Achievement</div><div class="kpi-value">82.4%</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+2.1pp</div><div class="kpi-context">vs PY</div></div></div>
+          <div class="kpi-card amber state-positive"><div class="kpi-top"><div><div class="kpi-label">Active Customers</div><div class="kpi-value">1,991</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+168</div><div class="kpi-context">vs YoY</div></div></div>
+          <div class="kpi-card rose state-negative"><div class="kpi-top"><div><div class="kpi-label">Regions Below Target</div><div class="kpi-value">1</div></div><div class="kpi-icon" style="background:var(--rose-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose-500)" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>Region Central</div><div class="kpi-context">79% achv</div></div></div>
         </div>
       </div>
       <div class="card">
-        <div class="card-header"><div class="card-icon" style="background:var(--navy-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/></svg></div><div class="card-title">Region Performance &#8212; Region &gt; Province drill-down</div><span class="card-badge badge-navy" style="margin-left:auto">YTD</span></div>
+        <div class="card-header"><div class="card-icon" style="background:var(--navy-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/></svg></div><div class="card-title">Region Performance &#8212; Region &gt; Province</div><span class="card-badge badge-navy" style="margin-left:auto">YTD</span></div>
         <div class="card-body" style="padding:0"><table class="data-table"><thead><tr><th>Region</th><th>Provinces</th><th class="num">Net Sales YTD</th><th class="num">YoY</th><th class="num">Achv %</th><th class="num">Active Cust</th><th class="num">Avg Rev/Cust</th></tr></thead><tbody>
-          <tr><td><strong>Region West</strong></td><td>Jabar, DKI, Banten</td><td class="num">Rp 440.3B</td><td class="num text-emerald">+12.8%</td><td class="num text-emerald">86%</td><td class="num">997</td><td class="num">Rp 442M</td></tr>
-          <tr><td><strong>Region East</strong></td><td>Jatim, Bali</td><td class="num">Rp 237.1B</td><td class="num text-emerald">+12.2%</td><td class="num text-emerald">84%</td><td class="num">554</td><td class="num">Rp 428M</td></tr>
-          <tr><td><strong>Region Central</strong></td><td>Jateng, DIY</td><td class="num">Rp 169.8B</td><td class="num text-emerald">+10.1%</td><td class="num text-amber">79%</td><td class="num">440</td><td class="num">Rp 386M</td></tr>
+          <tr><td><strong><span class="status-indicator positive"></span>Region West</strong></td><td>Jabar, DKI, Banten</td><td class="num">Rp 440.3B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+12.8%</td><td class="num text-emerald">86%</td><td class="num">997</td><td class="num">Rp 442M</td></tr>
+          <tr><td><strong><span class="status-indicator positive"></span>Region East</strong></td><td>Jatim, Bali</td><td class="num">Rp 237.1B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+12.2%</td><td class="num text-emerald">84%</td><td class="num">554</td><td class="num">Rp 428M</td></tr>
+          <tr class="row-negative"><td><strong><span class="status-indicator warning"></span>Region Central</strong></td><td>Jateng, DIY</td><td class="num">Rp 169.8B</td><td class="num text-emerald">+10.1%</td><td class="num text-amber">79%</td><td class="num">440</td><td class="num">Rp 386M</td></tr>
         </tbody></table></div>
       </div>
-      <div class="insight-strip"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Region Insight:</strong> <strong>Region West</strong> dominates (52%) driven by Jabar+DKI. <strong>Region Central</strong> below target (79%) &#8212; needs focus on Jateng province activation.</span></div>
+      <div class="insight-strip insight-warning"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Region Alert:</strong> <span class="status-indicator positive"></span><strong>Region West</strong> dominates (52%, 86% achv). <span class="status-indicator warning"></span><strong>Region Central below target</strong> (79%) &#8212; needs focus on Jateng province activation.</span></div>
     </div>
     <!-- END REGION -->
 
-    <!-- ===== PAGE: PRODUCT MIX (updated KPIs) ===== -->
+    <!-- ===== PAGE: PRODUCT MIX ===== -->
     <div class="page" id="page-product">
       <div class="filter-state" id="fs-product"></div>
       <div>
         <div class="kpi-section-label tact">Product KPI</div>
         <div class="kpi-strip kpi-strip-5">
-          <div class="kpi-card navy"><div class="kpi-top"><div><div class="kpi-label">Top SKU Contribution</div><div class="kpi-value">21.7%</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">Cardivex 10mg</div><div class="kpi-context">Rp 184.2B</div></div></div>
-          <div class="kpi-card teal"><div class="kpi-top"><div><div class="kpi-label">Total Net Sales YTD</div><div class="kpi-value">Rp 847.2B</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+12.4%</div><div class="kpi-context">YoY</div></div></div>
-          <div class="kpi-card emerald"><div class="kpi-top"><div><div class="kpi-label">Total Sales Unit YTD</div><div class="kpi-value">12.4M</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+8.2%</div><div class="kpi-context">YoY</div></div></div>
-          <div class="kpi-card amber"><div class="kpi-top"><div><div class="kpi-label">Avg Achievement MTD</div><div class="kpi-value">86.4%</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">vs monthly target</div><div class="kpi-context">all sub-groups</div></div></div>
-          <div class="kpi-card rose"><div class="kpi-top"><div><div class="kpi-label">Declining SKU (YoY&lt;0)</div><div class="kpi-value">14</div></div><div class="kpi-icon" style="background:var(--rose-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose-500)" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change down">review needed</div><div class="kpi-context">9% of portfolio</div></div></div>
+          <div class="kpi-card navy state-positive"><div class="kpi-top"><div><div class="kpi-label">Top SKU Contribution</div><div class="kpi-value">21.7%</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">Cardivex 10mg</div><div class="kpi-context">Rp 184.2B</div></div></div>
+          <div class="kpi-card teal state-positive"><div class="kpi-top"><div><div class="kpi-label">Total Net Sales YTD</div><div class="kpi-value">Rp 847.2B</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+12.4%</div><div class="kpi-context">YoY</div></div></div>
+          <div class="kpi-card emerald state-positive"><div class="kpi-top"><div><div class="kpi-label">Total Sales Unit YTD</div><div class="kpi-value">12.4M</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+8.2%</div><div class="kpi-context">YoY</div></div></div>
+          <div class="kpi-card amber state-warning"><div class="kpi-top"><div><div class="kpi-label">Avg Achievement MTD</div><div class="kpi-value">86.4%</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change warn">&#9888; below 100%</div><div class="kpi-context">monthly target</div></div></div>
+          <div class="kpi-card rose state-negative"><div class="kpi-top"><div><div class="kpi-label">Declining SKU (YoY&lt;0)</div><div class="kpi-value">14</div></div><div class="kpi-icon" style="background:var(--rose-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose-500)" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>9% of portfolio</div><div class="kpi-context">review needed</div></div></div>
         </div>
       </div>
       <div class="row" style="min-height:280px">
         <div class="card f3">
           <div class="card-header"><div class="card-icon" style="background:var(--navy-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div><div class="card-title">Top SKU &#8212; MTD Achievement vs Monthly Target</div><span class="card-badge badge-navy" style="margin-left:auto">MTD</span></div>
           <div class="card-body" style="padding:0;overflow-y:auto"><table class="data-table"><thead><tr><th>Product Name</th><th>Sub-Group</th><th class="num">Net Sales MTD</th><th class="num">Target MTD</th><th class="num">Achv %</th><th class="num">YoY</th></tr></thead><tbody>
-            <tr><td><strong>Cardivex 10mg</strong></td><td><span class="tag badge-navy">ACE Inhibitor</span></td><td class="num">Rp 21.4B</td><td class="num">Rp 18.2B</td><td class="num text-emerald">118%</td><td class="num text-emerald">+18.4%</td></tr>
-            <tr><td><strong>Glukotrol XR 500</strong></td><td><span class="tag badge-teal">Oral Antidiabetic</span></td><td class="num">Rp 16.8B</td><td class="num">Rp 16.4B</td><td class="num text-emerald">102%</td><td class="num text-emerald">+12.1%</td></tr>
-            <tr><td><strong>Ostevit-D 600</strong></td><td><span class="tag badge-emerald">Calcium Suppl.</span></td><td class="num">Rp 8.2B</td><td class="num">Rp 11.4B</td><td class="num text-rose">72%</td><td class="num text-rose">-4.2%</td></tr>
+            <tr><td><strong><span class="status-indicator positive"></span>Cardivex 10mg</strong></td><td><span class="tag badge-navy">ACE Inhibitor</span></td><td class="num">Rp 21.4B</td><td class="num">Rp 18.2B</td><td class="num text-emerald">118%</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+18.4%</td></tr>
+            <tr><td><strong><span class="status-indicator positive"></span>Glukotrol XR 500</strong></td><td><span class="tag badge-teal">Oral Antidiabetic</span></td><td class="num">Rp 16.8B</td><td class="num">Rp 16.4B</td><td class="num text-emerald">102%</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+12.1%</td></tr>
+            <tr class="row-negative"><td><strong><span class="status-indicator negative"></span>Ostevit-D 600</strong></td><td><span class="tag badge-emerald">Calcium Suppl.</span></td><td class="num">Rp 8.2B</td><td class="num">Rp 11.4B</td><td class="num text-rose">72%</td><td class="num text-rose"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="6 9 12 15 18 9"/></svg>-4.2%</td></tr>
             <tr><td><strong>Neurovex 20mg</strong></td><td><span class="tag badge-violet">NSAID</span></td><td class="num">Rp 9.4B</td><td class="num">Rp 9.8B</td><td class="num text-amber">96%</td><td class="num text-emerald">+4.3%</td></tr>
-            <tr><td><strong>Respivex 100mg</strong></td><td><span class="tag badge-amber">Beta Blocker</span></td><td class="num">Rp 7.8B</td><td class="num">Rp 10.2B</td><td class="num text-rose">76%</td><td class="num text-rose">-2.1%</td></tr>
-            <tr><td><strong>Hyperten 5mg</strong></td><td><span class="tag badge-navy">ACE Inhibitor</span></td><td class="num">Rp 6.8B</td><td class="num">Rp 6.4B</td><td class="num text-emerald">106%</td><td class="num text-emerald">+6.8%</td></tr>
-            <tr><td><strong>Cardivex 20mg</strong></td><td><span class="tag badge-navy">ACE Inhibitor</span></td><td class="num">Rp 5.6B</td><td class="num">Rp 4.8B</td><td class="num text-emerald">117%</td><td class="num text-emerald">+22.4%</td></tr>
-            <tr><td><strong>Statorin 20mg</strong></td><td><span class="tag badge-emerald">Statin</span></td><td class="num">Rp 4.2B</td><td class="num">Rp 3.8B</td><td class="num text-emerald">111%</td><td class="num text-emerald">+11.4%</td></tr>
+            <tr class="row-negative"><td><strong><span class="status-indicator negative"></span>Respivex 100mg</strong></td><td><span class="tag badge-amber">Beta Blocker</span></td><td class="num">Rp 7.8B</td><td class="num">Rp 10.2B</td><td class="num text-rose">76%</td><td class="num text-rose"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="6 9 12 15 18 9"/></svg>-2.1%</td></tr>
+            <tr><td><strong><span class="status-indicator positive"></span>Hyperten 5mg</strong></td><td><span class="tag badge-navy">ACE Inhibitor</span></td><td class="num">Rp 6.8B</td><td class="num">Rp 6.4B</td><td class="num text-emerald">106%</td><td class="num text-emerald">+6.8%</td></tr>
+            <tr><td><strong><span class="status-indicator positive"></span>Cardivex 20mg</strong></td><td><span class="tag badge-navy">ACE Inhibitor</span></td><td class="num">Rp 5.6B</td><td class="num">Rp 4.8B</td><td class="num text-emerald">117%</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+22.4%</td></tr>
+            <tr><td><strong><span class="status-indicator positive"></span>Statorin 20mg</strong></td><td><span class="tag badge-emerald">Statin</span></td><td class="num">Rp 4.2B</td><td class="num">Rp 3.8B</td><td class="num text-emerald">111%</td><td class="num text-emerald">+11.4%</td></tr>
           </tbody></table></div>
         </div>
         <div class="card f1">
@@ -722,21 +729,21 @@ svg{display:block;flex-shrink:0}
           </div>
         </div>
       </div>
-      <div class="insight-strip"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Product Insight:</strong> <strong>Cardivex 20mg</strong> star (117% MTD, +22.4% YoY). <strong>Ostevit-D</strong> &amp; <strong>Respivex</strong> below target (72%, 76%) &#8212; promo/price review urgent. 14 SKUs declining YoY.</span></div>
+      <div class="insight-strip insight-danger"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="var(--rose-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Product Alert:</strong> <span class="status-indicator positive"></span><strong>Cardivex 20mg</strong> star (117%, +22.4%). <span class="status-indicator negative"></span><strong>Ostevit-D</strong> (72%) &amp; <strong>Respivex</strong> (76%) below target &#8212; promo/price review urgent. 14 SKUs declining YoY.</span></div>
     </div>
     <!-- END PRODUCT -->
 
-    <!-- ===== PAGE: CHANNEL (updated KPIs) ===== -->
+    <!-- ===== PAGE: CHANNEL ===== -->
     <div class="page" id="page-channel">
       <div class="filter-state" id="fs-channel"></div>
       <div>
         <div class="kpi-section-label tact">Channel &amp; Customer KPI</div>
         <div class="kpi-strip kpi-strip-5">
-          <div class="kpi-card navy"><div class="kpi-top"><div><div class="kpi-label">Channel Growth Leader</div><div class="kpi-value">+18.2%</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">Clinic</div><div class="kpi-context">fastest growing</div></div></div>
+          <div class="kpi-card navy state-positive"><div class="kpi-top"><div><div class="kpi-label">Channel Growth Leader</div><div class="kpi-value">+18.2%</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>Clinic</div><div class="kpi-context">fastest</div></div></div>
           <div class="kpi-card teal"><div class="kpi-top"><div><div class="kpi-label">Top Channel Share</div><div class="kpi-value">52.4%</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">Hospital</div><div class="kpi-context">Rp 443.9B</div></div></div>
-          <div class="kpi-card emerald"><div class="kpi-top"><div><div class="kpi-label">New Customer Acquisition</div><div class="kpi-value">42</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">first invoice MTD</div><div class="kpi-context">new accounts</div></div></div>
+          <div class="kpi-card emerald state-positive"><div class="kpi-top"><div><div class="kpi-label">New Customer Acq.</div><div class="kpi-value">42</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>first invoice MTD</div><div class="kpi-context">new accounts</div></div></div>
           <div class="kpi-card violet"><div class="kpi-top"><div><div class="kpi-label">Pareto Top-20%</div><div class="kpi-value">76.2%</div></div><div class="kpi-icon" style="background:var(--violet-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--violet-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">of net sales</div><div class="kpi-context">concentration</div></div></div>
-          <div class="kpi-card amber"><div class="kpi-top"><div><div class="kpi-label">Repeat Customers</div><div class="kpi-value">87%</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">&#8805;2 invoices</div><div class="kpi-context">YTD</div></div></div>
+          <div class="kpi-card amber state-warning"><div class="kpi-top"><div><div class="kpi-label">Repeat Customers</div><div class="kpi-value">87%</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change warn">&#9888; Indep Pharm 76%</div><div class="kpi-context">low repeat</div></div></div>
         </div>
       </div>
       <div class="row" style="min-height:220px">
@@ -752,57 +759,56 @@ svg{display:block;flex-shrink:0}
         <div class="card f1">
           <div class="card-header"><div class="card-icon" style="background:var(--emerald-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="card-title">Customer Group Performance</div><span class="card-badge badge-emerald" style="margin-left:auto">YTD</span></div>
           <div class="card-body" style="padding:0"><table class="data-table"><thead><tr><th>Group</th><th class="num">Cust</th><th class="num">Net Sales</th><th class="num">YoY</th><th class="num">Repeat</th></tr></thead><tbody>
-            <tr><td><strong>Govt Hospital</strong></td><td class="num">187</td><td class="num">Rp 268.4B</td><td class="num text-emerald">+9.4%</td><td class="num">98%</td></tr>
-            <tr><td><strong>Private Hospital</strong></td><td class="num">142</td><td class="num">Rp 175.5B</td><td class="num text-emerald">+13.6%</td><td class="num">96%</td></tr>
-            <tr><td><strong>Chain Pharmacy</strong></td><td class="num">312</td><td class="num">Rp 142.6B</td><td class="num text-emerald">+11.2%</td><td class="num">92%</td></tr>
-            <tr><td><strong>Indep. Pharmacy</strong></td><td class="num">486</td><td class="num">Rp 95.8B</td><td class="num text-emerald">+8.4%</td><td class="num">76%</td></tr>
-            <tr><td><strong>Clinic</strong></td><td class="num">314</td><td class="num">Rp 102.8B</td><td class="num text-emerald">+18.2%</td><td class="num">84%</td></tr>
-            <tr><td><strong>Wholesaler</strong></td><td class="num">42</td><td class="num">Rp 62.1B</td><td class="num text-emerald">+5.8%</td><td class="num">100%</td></tr>
+            <tr><td><strong>Govt Hospital</strong></td><td class="num">187</td><td class="num">Rp 268.4B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+9.4%</td><td class="num text-emerald">98%</td></tr>
+            <tr><td><strong>Private Hospital</strong></td><td class="num">142</td><td class="num">Rp 175.5B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+13.6%</td><td class="num text-emerald">96%</td></tr>
+            <tr><td><strong>Chain Pharmacy</strong></td><td class="num">312</td><td class="num">Rp 142.6B</td><td class="num text-emerald">+11.2%</td><td class="num text-emerald">92%</td></tr>
+            <tr><td><strong><span class="status-indicator warning"></span>Indep. Pharmacy</strong></td><td class="num">486</td><td class="num">Rp 95.8B</td><td class="num text-emerald">+8.4%</td><td class="num text-amber">76%</td></tr>
+            <tr><td><strong><span class="status-indicator positive"></span>Clinic</strong></td><td class="num">314</td><td class="num">Rp 102.8B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+18.2%</td><td class="num text-emerald">84%</td></tr>
+            <tr><td><strong>Wholesaler</strong></td><td class="num">42</td><td class="num">Rp 62.1B</td><td class="num text-emerald">+5.8%</td><td class="num text-emerald">100%</td></tr>
           </tbody></table></div>
         </div>
       </div>
-      <div class="insight-strip"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Channel Insight:</strong> Hospital dominasi (52.4%). <strong>Clinic</strong> fastest growth (+18.2%). Pareto: 20% customer = 76.2% sales. <strong>Indep. Pharmacy</strong> repeat-rate 76% &#8212; activation opportunity. 42 new customers acquired MTD.</span></div>
+      <div class="insight-strip insight-warning"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Channel Insight:</strong> Hospital dominasi (52.4%). <span class="status-indicator positive"></span><strong>Clinic</strong> fastest growth (+18.2%). <span class="status-indicator warning"></span><strong>Indep. Pharmacy</strong> repeat-rate only 76% &#8212; activation opportunity. 42 new customers MTD.</span></div>
     </div>
     <!-- END CHANNEL -->
 
-    <!-- ===== PAGE: SALES TEAM (updated) ===== -->
+    <!-- ===== PAGE: SALES TEAM ===== -->
     <div class="page" id="page-team">
       <div class="filter-state" id="fs-team"></div>
       <div>
         <div class="kpi-section-label tact">Sales Team KPI</div>
         <div class="kpi-strip kpi-strip-5">
           <div class="kpi-card navy"><div class="kpi-top"><div><div class="kpi-label">Active Sales Reps</div><div class="kpi-value">48</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">YTD</div><div class="kpi-context">unique reps</div></div></div>
-          <div class="kpi-card teal"><div class="kpi-top"><div><div class="kpi-label">Top Rep (by Achv%)</div><div class="kpi-value">142%</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">Arief Santoso</div><div class="kpi-context">YTD achievement</div></div></div>
-          <div class="kpi-card emerald"><div class="kpi-top"><div><div class="kpi-label">Avg Achievement YTD</div><div class="kpi-value">88.4%</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">team avg</div><div class="kpi-context">vs target</div></div></div>
-          <div class="kpi-card amber"><div class="kpi-top"><div><div class="kpi-label">Reps &#8805;100% Target</div><div class="kpi-value">18/48</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">37.5%</div><div class="kpi-context">overachievers YTD</div></div></div>
-          <div class="kpi-card rose"><div class="kpi-top"><div><div class="kpi-label">Underperforming (&lt;80%)</div><div class="kpi-value">8</div></div><div class="kpi-icon" style="background:var(--rose-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose-500)" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change down">below 80% target</div><div class="kpi-context">intervention needed</div></div></div>
+          <div class="kpi-card teal state-positive"><div class="kpi-top"><div><div class="kpi-label">Top Rep (by Achv%)</div><div class="kpi-value">142%</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>Arief Santoso</div><div class="kpi-context">YTD achv</div></div></div>
+          <div class="kpi-card emerald state-positive"><div class="kpi-top"><div><div class="kpi-label">Avg Achievement YTD</div><div class="kpi-value">88.4%</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">team avg</div><div class="kpi-context">vs target</div></div></div>
+          <div class="kpi-card amber"><div class="kpi-top"><div><div class="kpi-label">Reps &#8805;100% Target</div><div class="kpi-value">18/48</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">37.5%</div><div class="kpi-context">overachievers</div></div></div>
+          <div class="kpi-card rose state-negative"><div class="kpi-top"><div><div class="kpi-label">Underperforming (&lt;80%)</div><div class="kpi-value">8</div></div><div class="kpi-icon" style="background:var(--rose-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose-500)" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>below 80%</div><div class="kpi-context">intervention</div></div></div>
         </div>
       </div>
       <div class="card">
-        <div class="card-header"><div class="card-icon" style="background:var(--navy-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><div class="card-title">Sales Rep Leaderboard &#8212; Ranked by Achievement %</div><span class="card-badge badge-navy" style="margin-left:auto">Target per rep &#215; month &#215; sub-group</span></div>
-        <div class="card-body" style="padding:0"><table class="data-table"><thead><tr><th>#</th><th>Sales Name</th><th>FLM/ASM</th><th class="num">Net Sales YTD</th><th class="num">Target YTD</th><th class="num">Achv %</th><th class="num">YoY</th><th class="num">Cust</th></tr></thead><tbody>
-          <tr><td>1</td><td><strong>Arief Santoso</strong></td><td>FLM-Jakarta</td><td class="num">Rp 48.3B</td><td class="num">Rp 34.0B</td><td class="num text-emerald">142%</td><td class="num text-emerald">+18.4%</td><td class="num">62</td></tr>
-          <tr><td>2</td><td><strong>Dewi Kusuma</strong></td><td>ASM-Bali Nusa</td><td class="num">Rp 43.7B</td><td class="num">Rp 32.0B</td><td class="num text-emerald">137%</td><td class="num text-emerald">+22.1%</td><td class="num">54</td></tr>
-          <tr><td>3</td><td><strong>Budi Hartono</strong></td><td>ASM-Central Java</td><td class="num">Rp 41.2B</td><td class="num">Rp 32.0B</td><td class="num text-emerald">129%</td><td class="num text-emerald">+12.7%</td><td class="num">58</td></tr>
-          <tr><td>4</td><td><strong>Rina Wulandari</strong></td><td>FLM-Bandung</td><td class="num">Rp 38.4B</td><td class="num">Rp 32.0B</td><td class="num text-emerald">120%</td><td class="num text-emerald">+14.2%</td><td class="num">52</td></tr>
-          <tr><td>5</td><td><strong>Hendra Wijaya</strong></td><td>ASM-Central Java</td><td class="num">Rp 36.8B</td><td class="num">Rp 32.0B</td><td class="num text-emerald">115%</td><td class="num text-emerald">+9.6%</td><td class="num">48</td></tr>
-          <tr><td>6</td><td><strong>Sari Indah</strong></td><td>ASM-Central Java</td><td class="num">Rp 34.1B</td><td class="num">Rp 32.0B</td><td class="num text-emerald">107%</td><td class="num text-emerald">+8.1%</td><td class="num">46</td></tr>
-          <tr><td>7</td><td><strong>Agus Pramono</strong></td><td>FLM-Jakarta</td><td class="num">Rp 31.2B</td><td class="num">Rp 32.0B</td><td class="num text-amber">98%</td><td class="num text-emerald">+5.4%</td><td class="num">44</td></tr>
-          <tr><td>8</td><td><strong>Yuni Rahayu</strong></td><td>ASM-East Java</td><td class="num">Rp 28.7B</td><td class="num">Rp 32.0B</td><td class="num text-amber">90%</td><td class="num text-rose">-3.8%</td><td class="num">42</td></tr>
-          <tr><td>9</td><td><strong>Maya Sari</strong></td><td>ASM-East Java</td><td class="num">Rp 27.4B</td><td class="num">Rp 32.0B</td><td class="num text-amber">86%</td><td class="num text-rose">-2.4%</td><td class="num">38</td></tr>
-          <tr><td>10</td><td><strong>Teguh Prasetyo</strong></td><td>FLM-Bandung</td><td class="num">Rp 26.8B</td><td class="num">Rp 32.0B</td><td class="num text-rose">84%</td><td class="num text-amber">+1.2%</td><td class="num">40</td></tr>
+        <div class="card-header"><div class="card-icon" style="background:var(--navy-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><div class="card-title">Leaderboard &#8212; Ranked by Achievement %</div><span class="card-badge badge-navy" style="margin-left:auto">Target per rep &#215; month</span></div>
+        <div class="card-body" style="padding:0"><table class="data-table"><thead><tr><th>#</th><th>Sales Name</th><th>FLM/ASM</th><th class="num">Net Sales YTD</th><th class="num">Target YTD</th><th class="num">Achv %</th><th class="num">YoY</th></tr></thead><tbody>
+          <tr class="row-positive"><td>1</td><td><strong><span class="status-indicator positive"></span>Arief Santoso</strong></td><td>FLM-Jakarta</td><td class="num">Rp 48.3B</td><td class="num">Rp 34.0B</td><td class="num text-emerald">142%</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+18.4%</td></tr>
+          <tr class="row-positive"><td>2</td><td><strong><span class="status-indicator positive"></span>Dewi Kusuma</strong></td><td>ASM-Bali Nusa</td><td class="num">Rp 43.7B</td><td class="num">Rp 32.0B</td><td class="num text-emerald">137%</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+22.1%</td></tr>
+          <tr><td>3</td><td><strong>Budi Hartono</strong></td><td>ASM-Central Java</td><td class="num">Rp 41.2B</td><td class="num">Rp 32.0B</td><td class="num text-emerald">129%</td><td class="num text-emerald">+12.7%</td></tr>
+          <tr><td>4</td><td><strong>Rina Wulandari</strong></td><td>FLM-Bandung</td><td class="num">Rp 38.4B</td><td class="num">Rp 32.0B</td><td class="num text-emerald">120%</td><td class="num text-emerald">+14.2%</td></tr>
+          <tr><td>5</td><td><strong>Hendra Wijaya</strong></td><td>ASM-Central Java</td><td class="num">Rp 36.8B</td><td class="num">Rp 32.0B</td><td class="num text-emerald">115%</td><td class="num text-emerald">+9.6%</td></tr>
+          <tr><td>6</td><td><strong>Agus Pramono</strong></td><td>FLM-Jakarta</td><td class="num">Rp 31.2B</td><td class="num">Rp 32.0B</td><td class="num text-amber">98%</td><td class="num text-emerald">+5.4%</td></tr>
+          <tr><td>7</td><td><strong><span class="status-indicator warning"></span>Yuni Rahayu</strong></td><td>ASM-East Java</td><td class="num">Rp 28.7B</td><td class="num">Rp 32.0B</td><td class="num text-amber">90%</td><td class="num text-rose"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="6 9 12 15 18 9"/></svg>-3.8%</td></tr>
+          <tr class="row-negative"><td>8</td><td><strong><span class="status-indicator negative"></span>Maya Sari</strong></td><td>ASM-East Java</td><td class="num">Rp 27.4B</td><td class="num">Rp 32.0B</td><td class="num text-rose">86%</td><td class="num text-rose"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="6 9 12 15 18 9"/></svg>-2.4%</td></tr>
+          <tr class="row-negative"><td>9</td><td><strong><span class="status-indicator negative"></span>Teguh Prasetyo</strong></td><td>FLM-Bandung</td><td class="num">Rp 26.8B</td><td class="num">Rp 32.0B</td><td class="num text-rose">84%</td><td class="num text-amber">+1.2%</td></tr>
         </tbody></table></div>
       </div>
-      <div class="row" style="min-height:200px">
+      <div class="row" style="min-height:180px">
         <div class="card f1">
           <div class="card-header"><div class="card-icon" style="background:var(--teal-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg></div><div class="card-title">FLM/ASM Achievement</div><span class="card-badge badge-teal" style="margin-left:auto">YTD</span></div>
           <div class="card-body" style="padding:0"><table class="data-table"><thead><tr><th>FLM/ASM</th><th class="num">Reps</th><th class="num">Net Sales</th><th class="num">Achv %</th></tr></thead><tbody>
-            <tr><td><strong>ASM-Bali Nusa</strong></td><td class="num">6</td><td class="num">Rp 78.4B</td><td class="num text-emerald">112%</td></tr>
-            <tr><td><strong>FLM-Jakarta</strong></td><td class="num">9</td><td class="num">Rp 192.4B</td><td class="num text-emerald">110%</td></tr>
-            <tr><td><strong>FLM-Bandung</strong></td><td class="num">8</td><td class="num">Rp 138.6B</td><td class="num text-emerald">105%</td></tr>
+            <tr><td><strong><span class="status-indicator positive"></span>ASM-Bali Nusa</strong></td><td class="num">6</td><td class="num">Rp 78.4B</td><td class="num text-emerald">112%</td></tr>
+            <tr><td><strong><span class="status-indicator positive"></span>FLM-Jakarta</strong></td><td class="num">9</td><td class="num">Rp 192.4B</td><td class="num text-emerald">110%</td></tr>
+            <tr><td><strong><span class="status-indicator positive"></span>FLM-Bandung</strong></td><td class="num">8</td><td class="num">Rp 138.6B</td><td class="num text-emerald">105%</td></tr>
             <tr><td><strong>ASM-Central Java</strong></td><td class="num">10</td><td class="num">Rp 158.8B</td><td class="num text-amber">96%</td></tr>
-            <tr><td><strong>ASM-East Java</strong></td><td class="num">11</td><td class="num">Rp 168.2B</td><td class="num text-rose">89%</td></tr>
-            <tr><td><strong>FLM-Banten</strong></td><td class="num">4</td><td class="num">Rp 28.4B</td><td class="num text-rose">89%</td></tr>
+            <tr class="row-negative"><td><strong><span class="status-indicator negative"></span>ASM-East Java</strong></td><td class="num">11</td><td class="num">Rp 168.2B</td><td class="num text-rose">89%</td></tr>
+            <tr class="row-negative"><td><strong><span class="status-indicator negative"></span>FLM-Banten</strong></td><td class="num">4</td><td class="num">Rp 28.4B</td><td class="num text-rose">89%</td></tr>
           </tbody></table></div>
         </div>
         <div class="card f1">
@@ -812,12 +818,11 @@ svg{display:block;flex-shrink:0}
             <div class="rank-row"><div class="rank-label">Surabaya</div><div class="rank-bar"><div class="rank-fill" style="width:91%;background:var(--navy-400)">Rp 107.0B</div></div><div class="rank-val">12.6%</div></div>
             <div class="rank-row"><div class="rank-label">Jakarta Pusat</div><div class="rank-bar"><div class="rank-fill" style="width:72%;background:var(--teal-500)">Rp 84.2B</div></div><div class="rank-val">9.9%</div></div>
             <div class="rank-row"><div class="rank-label">Bekasi</div><div class="rank-bar"><div class="rank-fill" style="width:54%;background:var(--teal-400)">Rp 62.8B</div></div><div class="rank-val">7.4%</div></div>
-            <div class="rank-row"><div class="rank-label">Semarang</div><div class="rank-bar"><div class="rank-fill" style="width:50%;background:var(--emerald-400)">Rp 58.2B</div></div><div class="rank-val">6.9%</div></div>
             <div class="rank-row"><div class="rank-label">Denpasar</div><div class="rank-bar"><div class="rank-fill" style="width:45%;background:var(--emerald-400)">Rp 52.8B</div></div><div class="rank-val">6.2%</div></div>
           </div>
         </div>
       </div>
-      <div class="insight-strip"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Team Insight:</strong> <strong>18/48 reps</strong> (37.5%) achieve &#8805;100%. <strong>8 reps below 80%</strong> need intervention. <strong>ASM-Bali Nusa</strong> &amp; <strong>FLM-Jakarta</strong> top FLMs (110-112%). <strong>ASM-East Java</strong> &amp; <strong>FLM-Banten</strong> (89%) lowest.</span></div>
+      <div class="insight-strip insight-danger"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="var(--rose-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Team Alert:</strong> <span class="status-indicator positive"></span><strong>18/48 reps</strong> (37.5%) achieve &#8805;100%. <span class="status-indicator negative"></span><strong>8 reps below 80%</strong> need intervention. <strong>ASM-East Java</strong> &amp; <strong>FLM-Banten</strong> (89%) lowest FLM groups.</span></div>
     </div>
     <!-- END TEAM -->
 
@@ -827,22 +832,22 @@ svg{display:block;flex-shrink:0}
       <div>
         <div class="kpi-section-label oper">Coverage KPI</div>
         <div class="kpi-strip kpi-strip-5">
-          <div class="kpi-card navy"><div class="kpi-top"><div><div class="kpi-label">Active Customers MTD</div><div class="kpi-value">1,247</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+42</div><div class="kpi-context">vs LM</div></div></div>
-          <div class="kpi-card teal"><div class="kpi-top"><div><div class="kpi-label">Active Cust YTD</div><div class="kpi-value">2,148</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><circle cx="9" cy="7" r="4"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+184</div><div class="kpi-context">vs YoY</div></div></div>
-          <div class="kpi-card emerald"><div class="kpi-top"><div><div class="kpi-label">Productive Cust MTD</div><div class="kpi-value">982</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">78.7%</div><div class="kpi-context">= productive/active MTD</div></div></div>
-          <div class="kpi-card amber"><div class="kpi-top"><div><div class="kpi-label">New Cust MTD</div><div class="kpi-value">42</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">first invoice</div><div class="kpi-context">in MTD</div></div></div>
-          <div class="kpi-card rose"><div class="kpi-top"><div><div class="kpi-label">Inactive (&gt;60d)</div><div class="kpi-value">142</div></div><div class="kpi-icon" style="background:var(--rose-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change down">no invoice</div><div class="kpi-context">last 60d</div></div></div>
+          <div class="kpi-card navy state-positive"><div class="kpi-top"><div><div class="kpi-label">Active Customers MTD</div><div class="kpi-value">1,247</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+42</div><div class="kpi-context">vs LM</div></div></div>
+          <div class="kpi-card teal state-positive"><div class="kpi-top"><div><div class="kpi-label">Active Cust YTD</div><div class="kpi-value">2,148</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><circle cx="9" cy="7" r="4"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+184</div><div class="kpi-context">vs YoY</div></div></div>
+          <div class="kpi-card emerald state-positive"><div class="kpi-top"><div><div class="kpi-label">Productive Cust MTD</div><div class="kpi-value">982</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">78.7%</div><div class="kpi-context">productive/active</div></div></div>
+          <div class="kpi-card amber state-positive"><div class="kpi-top"><div><div class="kpi-label">New Cust MTD</div><div class="kpi-value">42</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>first invoice</div><div class="kpi-context">in MTD</div></div></div>
+          <div class="kpi-card rose state-negative"><div class="kpi-top"><div><div class="kpi-label">Inactive (&gt;60d)</div><div class="kpi-value">142</div></div><div class="kpi-icon" style="background:var(--rose-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>no invoice</div><div class="kpi-context">last 60d</div></div></div>
         </div>
       </div>
       <div class="card">
         <div class="card-header"><div class="card-icon" style="background:var(--navy-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/></svg></div><div class="card-title">Coverage by Region</div><span class="card-badge badge-navy" style="margin-left:auto">MTD</span></div>
-        <div class="card-body" style="padding:0"><table class="data-table"><thead><tr><th>Region</th><th class="num">Active YTD</th><th class="num">Active MTD</th><th class="num">Productive MTD</th><th class="num">New MTD</th><th class="num">Inactive</th><th class="num">Productivity</th></tr></thead><tbody>
-          <tr><td><strong>Region West</strong></td><td class="num">997</td><td class="num">642</td><td class="num">512</td><td class="num">21</td><td class="num">60</td><td class="num text-emerald">79.8%</td></tr>
-          <tr><td><strong>Region East</strong></td><td class="num">554</td><td class="num">352</td><td class="num">278</td><td class="num">13</td><td class="num">44</td><td class="num text-emerald">79.0%</td></tr>
-          <tr><td><strong>Region Central</strong></td><td class="num">440</td><td class="num">272</td><td class="num">216</td><td class="num">8</td><td class="num">38</td><td class="num text-amber">79.4%</td></tr>
+        <div class="card-body" style="padding:0"><table class="data-table"><thead><tr><th>Region</th><th class="num">Active YTD</th><th class="num">Active MTD</th><th class="num">Productive</th><th class="num">New</th><th class="num">Inactive</th><th class="num">Productivity</th></tr></thead><tbody>
+          <tr><td><strong><span class="status-indicator positive"></span>Region West</strong></td><td class="num">997</td><td class="num">642</td><td class="num">512</td><td class="num">21</td><td class="num">60</td><td class="num text-emerald">79.8%</td></tr>
+          <tr><td><strong><span class="status-indicator positive"></span>Region East</strong></td><td class="num">554</td><td class="num">352</td><td class="num">278</td><td class="num">13</td><td class="num">44</td><td class="num text-emerald">79.0%</td></tr>
+          <tr><td><strong><span class="status-indicator warning"></span>Region Central</strong></td><td class="num">440</td><td class="num">272</td><td class="num">216</td><td class="num">8</td><td class="num">38</td><td class="num text-amber">79.4%</td></tr>
         </tbody></table></div>
       </div>
-      <div class="insight-strip"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Coverage Insight:</strong> Active customers grew <strong>920 &#8594; 1,247</strong> (+35.5% Jan-Oct). Productive rate 78.7% (982/1,247 have &#8805;1 invoice with value&gt;0 this month). 142 customers inactive &gt;60 days &#8212; re-activation needed.</span></div>
+      <div class="insight-strip"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Coverage Insight:</strong> Active customers grew <strong>920 &#8594; 1,247</strong> (+35.5% Jan-Oct). <span class="status-indicator positive"></span>Productive rate 78.7%. <span class="status-indicator negative"></span><strong>142 customers inactive &gt;60 days</strong> &#8212; re-activation needed.</span></div>
     </div>
     <!-- END COVERAGE -->
 
@@ -852,38 +857,43 @@ svg{display:block;flex-shrink:0}
       <div>
         <div class="kpi-section-label oper">Pacing KPI</div>
         <div class="kpi-strip kpi-strip-5">
-          <div class="kpi-card navy"><div class="kpi-top"><div><div class="kpi-label">Net Sales MTD</div><div class="kpi-value">Rp 94.7B</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">D-31 of 31</div><div class="kpi-context">100% elapsed</div></div></div>
-          <div class="kpi-card teal"><div class="kpi-top"><div><div class="kpi-label">MoM</div><div class="kpi-value">+8.3%</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">vs LM</div><div class="kpi-context">Rp 87.5B baseline</div></div></div>
-          <div class="kpi-card emerald"><div class="kpi-top"><div><div class="kpi-label">YoY Monthly</div><div class="kpi-value">+5.7%</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">vs Oct 23</div><div class="kpi-context">Rp 89.6B</div></div></div>
-          <div class="kpi-card amber"><div class="kpi-top"><div><div class="kpi-label">Daily Avg MTD</div><div class="kpi-value">Rp 3.05B</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+8.2%</div><div class="kpi-context">vs LM daily</div></div></div>
-          <div class="kpi-card violet"><div class="kpi-top"><div><div class="kpi-label">QTD</div><div class="kpi-value">Rp 218.4B</div></div><div class="kpi-icon" style="background:var(--violet-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--violet-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+9.4%</div><div class="kpi-context">YoY Quarter</div></div></div>
+          <div class="kpi-card navy state-positive"><div class="kpi-top"><div><div class="kpi-label">Net Sales MTD</div><div class="kpi-value">Rp 94.7B</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">D-31 of 31</div><div class="kpi-context">100% elapsed</div></div></div>
+          <div class="kpi-card teal state-positive"><div class="kpi-top"><div><div class="kpi-label">MoM</div><div class="kpi-value">+8.3%</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>vs LM</div><div class="kpi-context">Rp 87.5B</div></div></div>
+          <div class="kpi-card emerald state-positive"><div class="kpi-top"><div><div class="kpi-label">YoY Monthly</div><div class="kpi-value">+5.7%</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>vs Oct 23</div><div class="kpi-context">Rp 89.6B</div></div></div>
+          <div class="kpi-card amber state-positive"><div class="kpi-top"><div><div class="kpi-label">Daily Avg MTD</div><div class="kpi-value">Rp 3.05B</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+8.2%</div><div class="kpi-context">vs LM daily</div></div></div>
+          <div class="kpi-card violet state-positive"><div class="kpi-top"><div><div class="kpi-label">QTD</div><div class="kpi-value">Rp 218.4B</div></div><div class="kpi-icon" style="background:var(--violet-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--violet-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+9.4%</div><div class="kpi-context">YoY Quarter</div></div></div>
         </div>
       </div>
+      <!-- Daily Cumulative Chart -->
       <div class="card">
         <div class="card-header"><div class="card-icon" style="background:var(--navy-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div><div><div class="card-title">Daily Cumulative Net Sales</div><div class="card-subtitle">MTD vs Last Month vs 1Y Ago vs 2Y Ago</div></div><span class="card-badge badge-navy" style="margin-left:auto">DAX-aligned</span></div>
         <div class="card-body" style="padding:14px 18px">
           <svg width="100%" height="220" viewBox="0 0 900 220" preserveAspectRatio="none">
             <line x1="50" y1="20" x2="880" y2="20" stroke="#f3f4f6"/><line x1="50" y1="80" x2="880" y2="80" stroke="#f3f4f6"/><line x1="50" y1="140" x2="880" y2="140" stroke="#f3f4f6"/><line x1="50" y1="200" x2="880" y2="200" stroke="#e5e7eb"/>
-            <polyline points="50,200 130,180 220,158 310,136 400,114 490,92 580,72 670,54 760,38 850,24" fill="none" stroke="#dc2626" stroke-width="2"/>
-            <polyline points="50,198 130,176 220,152 310,128 400,106 490,84 580,64 670,46 760,30 850,18" fill="none" stroke="#2563eb" stroke-width="2"/>
-            <polyline points="50,200 130,178 220,154 310,132 400,112 490,94 580,78 670,64 760,42 850,22" fill="none" stroke="#f59e0b" stroke-width="2"/>
-            <polyline points="50,198 130,174 220,148 310,122 400,98 490,76 580,56 670,40 760,26 850,16" fill="none" stroke="#10b981" stroke-width="2.6"/>
-            <circle cx="850" cy="16" r="4.5" fill="white" stroke="#10b981" stroke-width="2"/>
+            <polyline points="50,200 130,180 220,158 310,136 400,114 490,92 580,72 670,54 760,38 850,24" fill="none" stroke="#be123c" stroke-width="1.8" stroke-dasharray="4,3" opacity=".6"/>
+            <polyline points="50,198 130,176 220,152 310,128 400,106 490,84 580,64 670,46 760,30 850,18" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4,3" opacity=".6"/>
+            <polyline points="50,200 130,178 220,154 310,132 400,112 490,94 580,78 670,64 760,42 850,22" fill="none" stroke="#f59e0b" stroke-width="2.2"/>
+            <!-- MTD actual with area fill -->
+            <polygon points="50,198 130,174 220,148 310,122 400,98 490,76 580,56 670,40 760,26 850,16 850,200 50,200" fill="url(#gradPacing)" opacity=".1"/>
+            <defs><linearGradient id="gradPacing" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#12a366"/><stop offset="100%" stop-color="#12a366" stop-opacity="0"/></linearGradient></defs>
+            <polyline points="50,198 130,174 220,148 310,122 400,98 490,76 580,56 670,40 760,26 850,16" fill="none" stroke="var(--emerald-500)" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="850" cy="16" r="4.5" fill="white" stroke="var(--emerald-500)" stroke-width="2"/>
             <g font-size="9" fill="#9ca3af" text-anchor="middle"><text x="50" y="216">1</text><text x="145" y="216">4</text><text x="240" y="216">8</text><text x="335" y="216">12</text><text x="430" y="216">16</text><text x="525" y="216">20</text><text x="620" y="216">24</text><text x="715" y="216">27</text><text x="810" y="216">30</text><text x="870" y="216">31</text></g>
           </svg>
-          <div class="chart-legend"><div class="chart-legend-item"><span class="chart-legend-line" style="background:#dc2626"></span>2Y Ago</div><div class="chart-legend-item"><span class="chart-legend-line" style="background:#2563eb"></span>1Y Ago</div><div class="chart-legend-item"><span class="chart-legend-line" style="background:#f59e0b"></span>Last Month</div><div class="chart-legend-item"><span class="chart-legend-line" style="background:#10b981"></span>MTD (actual)</div></div>
+          <div class="chart-legend"><div class="chart-legend-item"><span class="chart-legend-line" style="background:#be123c;opacity:.6"></span>2Y Ago</div><div class="chart-legend-item"><span class="chart-legend-line" style="background:#2563eb;opacity:.6"></span>1Y Ago</div><div class="chart-legend-item"><span class="chart-legend-line" style="background:#f59e0b"></span>Last Month</div><div class="chart-legend-item"><span class="chart-legend-line" style="background:var(--emerald-500)"></span>MTD (actual)</div></div>
         </div>
       </div>
+      <!-- Weekly Pacing -->
       <div class="card">
         <div class="card-header"><div class="card-icon" style="background:var(--violet-050)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--violet-500)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div><div class="card-title">Weekly Pacing W1&#8211;W4</div><span class="card-badge badge-violet" style="margin-left:auto">Oct 2024</span></div>
         <div class="card-body" style="padding:0"><table class="data-table"><thead><tr><th>Week</th><th>Range</th><th class="num">Net Sales</th><th class="num">vs LM Week</th><th class="num">Active Cust</th><th class="num">Avg/Cust</th></tr></thead><tbody>
-          <tr><td><strong>W1</strong></td><td>Oct 1&#8211;7</td><td class="num">Rp 18.4B</td><td class="num text-emerald">+5.2%</td><td class="num">412</td><td class="num">Rp 44.7M</td></tr>
-          <tr><td><strong>W2</strong></td><td>Oct 8&#8211;14</td><td class="num">Rp 24.1B</td><td class="num text-emerald">+8.7%</td><td class="num">486</td><td class="num">Rp 49.6M</td></tr>
-          <tr><td><strong>W3</strong></td><td>Oct 15&#8211;21</td><td class="num">Rp 27.6B</td><td class="num text-emerald">+11.4%</td><td class="num">524</td><td class="num">Rp 52.7M</td></tr>
-          <tr><td><strong>W4</strong></td><td>Oct 22&#8211;31</td><td class="num">Rp 24.6B</td><td class="num text-emerald">+7.6%</td><td class="num">498</td><td class="num">Rp 49.4M</td></tr>
+          <tr><td><strong>W1</strong></td><td>Oct 1&#8211;7</td><td class="num">Rp 18.4B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+5.2%</td><td class="num">412</td><td class="num">Rp 44.7M</td></tr>
+          <tr><td><strong>W2</strong></td><td>Oct 8&#8211;14</td><td class="num">Rp 24.1B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+8.7%</td><td class="num">486</td><td class="num">Rp 49.6M</td></tr>
+          <tr class="row-positive"><td><strong><span class="status-indicator positive"></span>W3</strong></td><td>Oct 15&#8211;21</td><td class="num">Rp 27.6B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+11.4%</td><td class="num">524</td><td class="num">Rp 52.7M</td></tr>
+          <tr><td><strong>W4</strong></td><td>Oct 22&#8211;31</td><td class="num">Rp 24.6B</td><td class="num text-emerald"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>+7.6%</td><td class="num">498</td><td class="num">Rp 49.4M</td></tr>
         </tbody></table></div>
       </div>
-      <div class="insight-strip"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Pacing Insight:</strong> Cumulative MTD <strong>Rp 94.7B</strong> tracks +8.3% MoM &amp; +5.7% YoY. <strong>W3</strong> peak (+11.4%). Daily avg Rp 3.05B sustained above prior periods.</span></div>
+      <div class="insight-strip"><svg class="insight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="insight-text"><strong>Pacing Insight:</strong> <span class="status-indicator positive"></span>Cumulative MTD <strong>Rp 94.7B</strong> tracks +8.3% MoM &amp; +5.7% YoY. <strong>W3 peak</strong> (+11.4%). Daily avg Rp 3.05B sustained above all prior periods.</span></div>
     </div>
     <!-- END PACING -->
 
@@ -906,10 +916,10 @@ svg{display:block;flex-shrink:0}
       <div>
         <div class="kpi-section-label oper">Customer Detail KPI</div>
         <div class="kpi-strip kpi-strip-4">
-          <div class="kpi-card navy"><div class="kpi-top"><div><div class="kpi-label" id="kpi-cust-label">Total Customers</div><div class="kpi-value" id="kpi-cust-val">2,148</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up" id="kpi-cust-change">+184</div><div class="kpi-context">YoY</div></div></div>
-          <div class="kpi-card teal"><div class="kpi-top"><div><div class="kpi-label" id="kpi-rev-label">Aggregate Net Sales YTD</div><div class="kpi-value" id="kpi-rev-val">Rp 847.2B</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up" id="kpi-rev-change">+12.4%</div><div class="kpi-context" id="kpi-rev-ctx">YoY</div></div></div>
+          <div class="kpi-card navy state-positive"><div class="kpi-top"><div><div class="kpi-label" id="kpi-cust-label">Total Customers</div><div class="kpi-value" id="kpi-cust-val">2,148</div></div><div class="kpi-icon" style="background:var(--navy-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy-500)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up" id="kpi-cust-change"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+184</div><div class="kpi-context">YoY</div></div></div>
+          <div class="kpi-card teal state-positive"><div class="kpi-top"><div><div class="kpi-label" id="kpi-rev-label">Aggregate Net Sales YTD</div><div class="kpi-value" id="kpi-rev-val">Rp 847.2B</div></div><div class="kpi-icon" style="background:var(--teal-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal-500)" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up" id="kpi-rev-change"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+12.4%</div><div class="kpi-context" id="kpi-rev-ctx">YoY</div></div></div>
           <div class="kpi-card emerald"><div class="kpi-top"><div><div class="kpi-label" id="kpi-cov-label">Coverage Rate</div><div class="kpi-value" id="kpi-cov-val">58.1%</div></div><div class="kpi-icon" style="background:var(--emerald-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up" id="kpi-cov-change">Active MTD/YTD</div><div class="kpi-context">1,247 of 2,148</div></div></div>
-          <div class="kpi-card amber"><div class="kpi-top"><div><div class="kpi-label">Avg Net Sales / Cust</div><div class="kpi-value" id="kpi-avg-val">Rp 394M</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up">+5.2%</div><div class="kpi-context">YoY</div></div></div>
+          <div class="kpi-card amber"><div class="kpi-top"><div><div class="kpi-label">Avg Net Sales / Cust</div><div class="kpi-value" id="kpi-avg-val">Rp 394M</div></div><div class="kpi-icon" style="background:var(--amber-050)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber-500)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div><div class="kpi-bottom"><div class="kpi-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+5.2%</div><div class="kpi-context">YoY</div></div></div>
         </div>
       </div>
       <div class="card">
@@ -930,7 +940,7 @@ svg{display:block;flex-shrink:0}
     <span class="status-sep">&#183;</span>
     <div class="status-item"><span class="status-dot green"></span>Live Sync</div>
     <div style="flex:1"></div>
-    <div class="status-item">v4.0 &#183; MedPharma Sales Intelligence</div>
+    <div class="status-item">v5.0 &#183; MedPharma Sales Intelligence</div>
   </div>
 </div><!-- end .main -->
 
@@ -953,7 +963,6 @@ const PAGE_TITLES = {
   channel:'Channel & Customer', team:'Sales Team',
   coverage:'Customer Coverage', pacing:'Daily & Weekly Pacing', detail:'Customer Detail'
 };
-/* Updated filters per page based on discussion */
 const PAGE_FILTERS = {
   overview:    ['year','month','region','product_subgroup','channel','flm_asm'],
   executive:   ['year','month','region','product_subgroup','channel'],
@@ -1019,7 +1028,7 @@ function renderFilters(){
     const cur=STATE.filters[key]||def.options[0];
     const isActive=!cur.startsWith('All')&&cur!=='All Customers';
     const opts=def.options.map(o=>'<option '+(o===cur?'selected':'')+'>'+o+'</option>').join('');
-    return '<div class="chip '+(isActive?'active':'')+'" data-key="'+key+'">'+(ICONS[def.icon]||'')+'<span class="chip-label">'+def.label+'</span><select onchange="setFilter(\''+key+'\',this.value)">'+opts+'</select></div>';
+    return '<div class="chip '+(isActive?'active':'')+'">'+(ICONS[def.icon]||'')+'<span class="chip-label">'+def.label+'</span><select onchange="setFilter(\''+key+'\',this.value)">'+opts+'</select></div>';
   }).join('');
 }
 function setFilter(key,value){
@@ -1056,7 +1065,7 @@ function switchPage(id){
   document.getElementById('canvas').scrollTop=0;
 }
 function toggleSidebar(){document.getElementById('sidebar').classList.toggle('collapsed');document.getElementById('main').classList.toggle('sidebar-collapsed')}
-/* ============== DETAIL VIEW ============== */
+/* ============== DETAIL VIEW with semantic indicators ============== */
 function updateDetailView(){
   const view=STATE.filters.customer_view;
   const tbody=document.getElementById('cust-tbody');
@@ -1069,21 +1078,27 @@ function updateDetailView(){
   let rows=[];
   if(view==='Top 10 Customers'){
     rows=ALL_CUSTOMERS.slice(0,10);title.textContent='Top 10 Key Accounts';badge.textContent='Top 10';badge.className='card-badge badge-emerald';
-    cVal.textContent='10';cChg.textContent='Key Accounts';rVal.textContent='Rp 240.9B';rChg.textContent='+11.6%';
+    cVal.textContent='10';cChg.innerHTML='Key Accounts';rVal.textContent='Rp 240.9B';rChg.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+11.6%';
     covVal.textContent='28.4%';covChg.textContent='concentration';aVal.textContent='Rp 24.1B';
   } else if(view==='Search Specific'){
     rows=ALL_CUSTOMERS.slice(0,1);title.textContent='Customer Detail \u2014 RS Cipto';badge.textContent='Single';badge.className='card-badge badge-violet';
-    cVal.textContent='1';cChg.textContent='selected';rVal.textContent='Rp 38.4B';rChg.textContent='+14.2%';
+    cVal.textContent='1';cChg.innerHTML='selected';rVal.textContent='Rp 38.4B';rChg.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+14.2%';
     covVal.textContent='4.5%';covChg.textContent='share of total';aVal.textContent='Rp 38.4B';
   } else {
     rows=ALL_CUSTOMERS;title.textContent='Customer List \u2014 Top 20 by YTD';badge.textContent='20 of 2,148';badge.className='card-badge badge-navy';
-    cVal.textContent='2,148';cChg.textContent='+184';rVal.textContent='Rp 847.2B';rChg.textContent='+12.4%';
+    cVal.textContent='2,148';cChg.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+184';rVal.textContent='Rp 847.2B';rChg.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+12.4%';
     covVal.textContent='58.1%';covChg.textContent='Active MTD/YTD';aVal.textContent='Rp 394M';
   }
+  const arrowUp='<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="18 15 12 9 6 15"/></svg>';
+  const arrowDn='<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px"><polyline points="6 9 12 15 18 9"/></svg>';
   tbody.innerHTML=rows.map((c,i)=>{
     const cc=c.channel==='Hospital'?'badge-navy':c.channel==='Pharmacy'?'badge-teal':'badge-emerald';
-    const yc=c.yoy>=0?'text-emerald':'text-rose';
-    return '<tr><td>'+(i+1)+'</td><td><strong>'+c.name+'</strong></td><td>'+c.city+'</td><td><span class="tag '+cc+'">'+c.channel+'</span></td><td class="num">'+formatRp(c.ytd)+'</td><td class="num '+yc+'">'+(c.yoy>=0?'+':'')+c.yoy.toFixed(1)+'%</td><td class="num">'+c.share.toFixed(1)+'%</td></tr>';
+    const isNeg=c.yoy<0;
+    const yc=isNeg?'text-rose':'text-emerald';
+    const arrow=isNeg?arrowDn:arrowUp;
+    const rowCls=isNeg?'class="row-negative"':'';
+    const dot=isNeg?'<span class="status-indicator negative"></span>':'';
+    return '<tr '+rowCls+'><td>'+(i+1)+'</td><td><strong>'+dot+c.name+'</strong></td><td>'+c.city+'</td><td><span class="tag '+cc+'">'+c.channel+'</span></td><td class="num">'+formatRp(c.ytd)+'</td><td class="num '+yc+'">'+arrow+(c.yoy>=0?'+':'')+c.yoy.toFixed(1)+'%</td><td class="num">'+c.share.toFixed(1)+'%</td></tr>';
   }).join('');
 }
 /* ============== INIT ============== */
